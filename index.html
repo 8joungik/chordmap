@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>코드 지도</title>
-<meta name="claude:search" content="코드 진행을 지도로 보여주는 작곡 도우미입니다. 방사형 보기와 흐름 보기 중에 고를 수 있고, 화살표가 코드가 자연스럽게 흘러가는 방향을 보여줍니다. 다음에 어울리는 코드가 빛나고, 고르면 소리와 함께 진행에 쌓이며, 세컨더리 도미넌트를 통해 이웃 키로 전조할 수 있습니다. 건반에 구성음이 표시되고, MIDI 건반으로 친 코드를 알아보고 진행에 넣거나 신스와 DAW로 MIDI를 내보낼 수 있으며, ChordPro로 복사할 수 있습니다. 코드 트리, 코드 맵, 화성 기능 맵, 코드 진행 생성기라고도 부릅니다.">
+<meta name="claude:search" content="코드 진행을 지도로 보여주는 작곡 도우미입니다. 방사형 보기와 흐름 보기 중에 고를 수 있고, 화살표가 코드가 자연스럽게 흘러가는 방향을 보여줍니다. 다음에 어울리는 코드가 빛나고, 고르면 소리와 함께 진행에 쌓이며, 세컨더리 도미넌트를 통해 이웃 키로 전조할 수 있습니다. 12개 키를 5도권으로 펼친 별 지도와, 도미넌트 7·증3화음·감7 코드를 이은 고리 지도도 있습니다. 건반에 구성음이 표시되고, MIDI 건반으로 친 코드를 알아보고 진행에 넣거나 신스와 DAW로 MIDI를 내보낼 수 있으며, ChordPro로 복사할 수 있습니다. 코드 트리, 코드 맵, 화성 기능 맵, 코드 진행 생성기라고도 부릅니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
    COLOUR white / near-black ground; blue = 안정, coral = 이동, saffron = 긴장, magenta = 강한 끌림
    TYPE Outfit for chord names, IBM Plex Sans KR for Korean text
    LAYOUT laptop: map left with view toggle and key doors, now + next moves right, rail and keyboard full width; phone: stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#121316,#eceae6);--mute:light-dark(#5d6068,#9da0a8);--line:light-dark(#e2e2e6,#2b2d33);--panel:light-dark(#f3f3f5,#1a1b20);--t:light-dark(#2f5bea,#7393ff);--s:light-dark(#e0532b,#ff7c55);--d:light-dark(#c98f00,#f5bd2a);--x:light-dark(#b0287c,#e463ad)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#121316,#eceae6);--mute:light-dark(#5d6068,#9da0a8);--line:light-dark(#e2e2e6,#2b2d33);--panel:light-dark(#f3f3f5,#1a1b20);--t:light-dark(#2f5bea,#7393ff);--s:light-dark(#e0532b,#ff7c55);--d:light-dark(#c98f00,#f5bd2a);--x:light-dark(#b0287c,#e463ad);--maj:light-dark(#d93a5e,#ff6f8e);--min:light-dark(#0b8fa8,#4fd3ea);--dim:light-dark(#7a4bd6,#a98bff);--aug:light-dark(#3f9a1e,#93e05b)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -123,6 +123,13 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
 .n.live .nm,.n.live .dg{fill:var(--on)}
 @media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.fig{height:auto;aspect-ratio:1/1;max-height:520px}}
 .fig.tall{height:680px;aspect-ratio:auto;max-height:none}
+.fig.big{height:clamp(440px,52vw,660px)}
+@media(max-width:820px){.fig.big{height:auto;aspect-ratio:1/1;max-height:none}}
+.n{transition:opacity .2s}
+.n.far{opacity:.3}.n.near{opacity:.62}.n.far:hover,.n.near:hover,.n.far:focus-visible,.n.near:focus-visible{opacity:1}
+.n.hub circle.b{stroke-width:3}
+.ctr{font-family:Outfit,sans-serif;font-weight:700;text-anchor:middle;fill:var(--ink);opacity:.14;pointer-events:none}
+#vHint:empty{display:none}
 @media(max-width:600px){.out{grid-template-columns:minmax(0,1fr)}.piano{height:120px}.bpm input{width:100px}}
 </style>
 </head>
@@ -142,10 +149,11 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
 <main class="wrap stage">
   <div>
     <div class="mh">
-      <div class="seg" role="group" aria-label="지도 보기"><button id="vRad" aria-pressed="true">방사형</button><button id="vFlow" aria-pressed="false">흐름</button></div>
+      <div class="seg" role="group" aria-label="지도 보기"><button id="vRad" aria-pressed="true">방사형</button><button id="vFlow" aria-pressed="false">흐름</button><button id="vStar" aria-pressed="false">12키</button><button id="vRing" aria-pressed="false">고리</button></div>
       <span id="mk"></span>
     </div>
     <div class="fig" id="fig"><svg id="map" role="img" aria-label="코드 지도"></svg></div>
+    <p class="small" id="vHint"></p>
     <div class="doors" id="doors"></div>
   </div>
   <aside class="side">
@@ -154,9 +162,7 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
       <h2 id="nextT">다음에 이걸 쳐 보세요</h2>
       <div class="next" id="next"></div>
     </div>
-    <div class="key">
-      <span style="--c:var(--t)">안정 (토닉)</span><span style="--c:var(--s)">이동 (서브도미넌트)</span><span style="--c:var(--d)">긴장 (도미넌트)</span><span style="--c:var(--x)">강한 끌림 (세컨더리)</span><span class="ar">자연스러운 흐름 방향</span>
-    </div>
+    <div class="key" id="legend"></div>
   </aside>
 </main>
 <section class="wrap rail">
@@ -200,9 +206,12 @@ const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const KN=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const FLATK=[1,3,5,8,10];
-const DEG={I:[0,'M'],ii:[2,'m'],iii:[4,'m'],IV:[5,'M'],V:[7,'D'],vi:[9,'m'],vii:[11,'h']};
-const Q={M:[[0,4,7],'',[0,4,7,11],'maj7'],m:[[0,3,7],'m',[0,3,7,10],'m7'],D:[[0,4,7],'',[0,4,7,10],'7'],h:[[0,3,6],'dim',[0,3,6,10],'m7♭5']};
-const FN={I:'t',iii:'t',vi:'t',ii:'s',IV:'s',V:'d',vii:'d'};
+const DEG={I:[0,'M'],ii:[2,'m'],iii:[4,'m'],IV:[5,'M'],V:[7,'D'],vi:[9,'m'],vii:[11,'h'],'vii°7':[11,'o'],'V+':[7,'A']};
+const Q={M:[[0,4,7],'',[0,4,7,11],'maj7'],m:[[0,3,7],'m',[0,3,7,10],'m7'],D:[[0,4,7],'',[0,4,7,10],'7'],h:[[0,3,6],'dim',[0,3,6,10],'m7♭5'],o:[[0,3,6],'dim',[0,3,6,9],'dim7'],A:[[0,4,8],'+',[0,4,8],'+']};
+const FN={I:'t',iii:'t',vi:'t',ii:'s',IV:'s',V:'d',vii:'d','vii°7':'d','V+':'d'};
+const QC={M:'maj',m:'min',D:'d',h:'dim',o:'dim',A:'aug'};
+const QON={M:'#ffffff',m:'#00242c',D:'#1a1300',h:'#ffffff',o:'#ffffff',A:'#0f2400'};
+const STAR=['I','ii','iii','IV','V','vi','vii'];
 const FNAME={t:'토닉 · 안정',s:'서브도미넌트 · 이동',d:'도미넌트 · 긴장',x:'세컨더리 도미넌트 · 강한 끌림'};
 const ANG={ii:-90,iii:-30,V:30,vii:90,IV:150,vi:210};
 const SEC=['ii','iii','IV','V','vi'];
@@ -215,17 +224,20 @@ const NEXT={
   ii:[['V','해결 직전으로, 가장 흔한 길'],['V/V','더 밝게 조이는 긴장'],['IV','살짝 머뭇거림']],
   iii:[['vi','자연스럽게 내려감'],['IV','감성적으로 이어짐'],['V/vi','슬픈 쪽으로 당김']],
   IV:[['V','긴장 쌓기'],['I','편안하게 집으로'],['iii','한 걸음 물러섬'],['ii','부드럽게 맴돌기']],
-  V:[['I','완전히 해결'],['vi','속임 해결, 반전'],['iii','K-팝식 전개 (4-5-3-6)'],['IV','풀린 듯 다시 열림']],
+  V:[['I','완전히 해결'],['vi','속임 해결, 반전'],['iii','K-팝식 전개 (4-5-3-6)'],['IV','풀린 듯 다시 열림'],['V+','증3화음으로 한 번 더 조이기']],
+  'vii°7':[['I','반음 위로 강하게 해결'],['iii','살짝 비켜감']],
+  'V+':[['I','반음 밀어 올려 해결'],['IV','밝게 비켜감']],
   vi:[['IV','희망적으로 올라감'],['ii','차분하게 이어짐'],['V','다시 밝아지려는 힘'],['iii','더 깊은 감성']],
   vii:[['I','강하게 해결'],['iii','어둡게 이동']],
   'V/ii':[['ii','ii로 해결']],'V/iii':[['iii','iii로 해결']],'V/IV':[['IV','IV로 해결']],
   'V/V':[['V','V로 해결'],['ii','살짝 비켜감']],'V/vi':[['vi','vi로 해결'],['IV','기대를 비켜감']]
 };
-const PRE=[['감성 발라드','I vi IV V'],['밝은 팝','I V vi IV'],['K-팝 4536','IV V iii vi'],['캐논','I V vi iii IV I IV V'],['시티팝 2-5-1-6','ii V I vi'],['드라마틱','I V/vi vi IV'],['장3도 위로 전조','I vi IV V V/iii I@4 vi@4 IV@4']];
+const PRE=[['감성 발라드','I vi IV V'],['밝은 팝','I V vi IV'],['K-팝 4536','IV V iii vi'],['캐논','I V vi iii IV I IV V'],['시티팝 2-5-1-6','ii V I vi'],['드라마틱','I V/vi vi IV'],['장3도 위로 전조','I vi IV V V/iii I@4 vi@4 IV@4'],['도미넌트 사슬','I iii V/vi V/ii ii V'],['증3화음 해결','I vi IV V V+ I'],['감7로 전조','I IV vii°7 I@9 IV@9 V@9']];
 const $=id=>document.getElementById(id);
 const md=n=>((n%12)+12)%12;
 const parse=it=>{const [id,o]=String(it).split('@');return[id,md(+o||0)]};
-const valid=it=>IDS.includes(parse(it)[0]);
+const ALL=[...IDS,'vii°7','V+'];
+const valid=it=>ALL.includes(parse(it)[0]);
 let S={key:0,sev:true,pat:'long',bpm:84,loop:true,view:'rad',prog:['I','vi','IV','V'],sel:2,mOn:false,mIn:'',mOut:'',mCh:1,mRec:false,thru:true,synth:true};
 try{const v=JSON.parse(localStorage.getItem('chordmap1')||'null');if(v&&Array.isArray(v.prog))S=Object.assign(S,v)}catch(e){}
 S.prog=S.prog.filter(valid);if(S.sel>=S.prog.length)S.sel=S.prog.length-1;
@@ -235,8 +247,8 @@ const kname=k=>KN[md(k)];
 function chord(it,so){
   const [id,off]=parse(it),k=md(S.key+off),sec=id.startsWith('V/');let deg,q,f;
   if(sec){deg=md(DEG[id.slice(2)][0]+7);q='D';f='x'}else{deg=DEG[id][0];q=DEG[id][1];f=FN[id]}
-  const seven=so===undefined?(S.sev||sec):so,Qd=Q[q],ivs=seven?Qd[2]:Qd[0],suf=seven?Qd[3]:Qd[1],root=md(k+deg);
-  return{it,id,off,k,root,f,ivs,name:nm(root,k)+suf,pcs:ivs.map(i=>md(root+i)),deg:sec?'→ '+id.slice(2):id,lab:id};
+  const seven=so===undefined?(S.sev||sec||q==='o'):so,Qd=Q[q],ivs=seven?Qd[2]:Qd[0],suf=seven?Qd[3]:Qd[1],root=md(k+deg);
+  return{it,id,off,k,root,f,q,ivs,name:nm(root,k)+suf,pcs:ivs.map(i=>md(root+i)),deg:sec?'→ '+id.slice(2):id,lab:id};
 }
 const itm=(id,off)=>off?id+'@'+off:id;
 const col=f=>`var(--${f})`;
@@ -250,6 +262,7 @@ function suggestions(){
   const c=cur();if(!c)return NEXT.start.map(([id,fe])=>({it:id,fe}));
   const [id,off]=parse(c),L=(NEXT[id]||NEXT.start).map(([to,fe])=>({it:itm(to,off),fe}));
   if(id.startsWith('V/')){const no=md(off+DEG[id.slice(2)][0]);L.push({it:itm('I',no),fe:`${kname(S.key+no)} 장조로 전조, 새 키의 I`,door:1})}
+  if(id==='vii°7')for(const n of [3,6,9]){const no=md(off+n);L.push({it:itm('I',no),fe:`같은 감7 코드 그대로, ${kname(S.key+no)} 장조로 전조`,door:1})}
   if(off)L.push({it:'V',fe:`원래 키(${kname(S.key)})로 돌아가는 길`,door:1});
   return L;
 }
@@ -318,27 +331,79 @@ function ctrl(a,b){
   const back=ORDER.indexOf(b)<ORDER.indexOf(a),h=back?Math.min(GEO.room,24+d*.28):Math.min(GEO.gap*.5,18+d*.2),s=back?-1:1;
   return GEO.hz?[mx,my+s*h]:[mx+s*h,my];
 }
-function edge(a,b,style){
-  const A=P[a],B=P[b],C=ctrl(a,b),from=C||B,to=C||A;
+function arw(A,B,C,style){
+  const from=C||B,to=C||A;
   const u=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1;return[dx/L,dy/L]};
   const s=u(A,from),e=u(to,B),x1=A[0]+s[0]*A[2],y1=A[1]+s[1]*A[2],x2=B[0]-e[0]*(B[2]+3),y2=B[1]-e[1]*(B[2]+3);
   return`<path d="M${x1},${y1} ${C?`Q${C[0]},${C[1]}`:'L'} ${x2},${y2}" ${style}/>`;
 }
+function edge(a,b,style){return arw(P[a],P[b],ctrl(a,b),style)}
+const DEFS=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mute)"/></marker></defs>`;
+const pol=(cx,cy,r,a)=>[cx+Math.cos(a*Math.PI/180)*r,cy+Math.sin(a*Math.PI/180)*r];
+const isBig=()=>S.view==='star'||S.view==='ring';
+/* where an item sits on the 12-key star or the dominant ring */
+function locate(it){
+  if(!it)return null;const [id,off]=parse(it),k=md(S.key+off),sec=id.startsWith('V/'),t=sec?md(k+DEG[id.slice(2)][0]):k;
+  if(S.view==='star'){if(sec)return t+':V';if(id==='V+')return k+':V';if(id==='vii°7')return k+':vii';return k+':'+id}
+  if(sec||id==='V')return'D:'+t;if(id==='I')return'T:'+k;if(id==='IV')return'T:'+md(k+5);if(id==='V+')return'A:'+k;if(id==='vii°7'||id==='vii')return'O:'+k;return null;
+}
+function domItem(T,mk,mo){const r=md(T-mk);if(!r)return itm('V',mo);const x={2:'ii',4:'iii',5:'IV',7:'V',9:'vi'}[r];return x?itm('V/'+x,mo):itm('V',md(T-S.key))}
+function drawBig(W,H){
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-6,mo=mapOff(),mk=md(S.key+mo),rel=t=>md(t-S.key),N={},L=[];let h=DEFS,fs;
+  const add=n=>{N[n.key]=n;L.push(n)},ln=(A,B,C,st)=>arw([A.x,A.y,A.r],[B.x,B.y,B.r],C,st);
+  const es=(on,dash)=>`fill="none" style="stroke:var(--${on?'ink':'mute'});stroke-opacity:${on?.7:.28};stroke-width:${on?1.8:1.2}${dash?';stroke-dasharray:3 4':''}" marker-end="url(#ah)"`;
+  if(S.view==='star'){
+    const r0=R*.25,sp=(R*.94-r0)/6,nr=Math.max(9,Math.min(17,(sp-3)/2));fs=Math.max(8,nr*.72);
+    for(let j=0;j<12;j++){const K=md(S.key+7*j),a=-90+30*j,rk=md(K-mk),lv=!rk?'':rk===7||rk===5?'near':'far';
+      const [x1,y1]=pol(cx,cy,r0,a),[x2,y2]=pol(cx,cy,r0+6*sp,a);
+      h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--${rk?'line':'maj'});stroke-opacity:${rk?1:.5};stroke-width:${rk?1.2:2.5}"/>`;
+      STAR.forEach((id,i)=>{const [x,y]=pol(cx,cy,r0+i*sp,a),q=DEG[id][1];
+        add({key:K+':'+id,it:itm(id,rel(K)),x,y,r:nr,q,lv,label:nm(K+DEG[id][0],K)+{M:'',m:'m',D:S.sev?'7':'',h:'°'}[q]})})}
+    const sig=(K,id)=>md(K+DEG[id][0])+(DEG[id][1]==='m'?'m':DEG[id][1]==='h'?'o':'M');
+    for(const nb of [md(mk+7),md(mk+5)])for(const a of STAR)for(const b of STAR)if(sig(mk,a)===sig(nb,b))
+      h+=ln(N[mk+':'+a],N[nb+':'+b],null,'fill="none" style="stroke:var(--ink);stroke-opacity:.45;stroke-width:1.4;stroke-dasharray:2 4"');
+    h+=`<text class="ctr" x="${cx}" y="${cy+R*.045}" style="font-size:${R*.13}px">${esc(kname(mk))}</text>`;
+  }else{
+    const nr=Math.max(11,Math.min(20,R*.062)),rD=R*.38,rA=R*.56,rT=R*.72,rO=R-nr-9;fs=Math.max(8.5,nr*.6);
+    const set=new Set([0,3,6,9].map(n=>md(mk+n)));
+    for(let j=0;j<12;j++){const T=md(S.key+7*j),a=-90+30*j;let x,y,it;
+      [x,y]=pol(cx,cy,rT,a);it=itm('I',rel(T));add({key:'T:'+T,it,x,y,r:nr,q:'M',label:chord(it,false).name});
+      [x,y]=pol(cx,cy,rD,a+15);it=domItem(T,mk,mo);add({key:'D:'+T,it,x,y,r:nr,q:'D',label:chord(it).name});
+      [x,y]=pol(cx,cy,rA,a+15);it=itm('V+',rel(T));add({key:'A:'+T,it,x,y,r:nr*.9,q:'A',label:chord(it).name});
+      [x,y]=pol(cx,cy,rO,a);it=itm('vii°7',rel(T));add({key:'O:'+T,it,x,y,r:nr*.9,q:'o',hub:set.has(T),lv:set.has(T)?'':'near',label:chord(it).name.replace('dim7','°7')})}
+    h+=`<circle cx="${cx}" cy="${cy}" r="${rO+nr+5}" fill="none" style="stroke:var(--dim);stroke-opacity:.7;stroke-width:1.6;stroke-dasharray:3 5"/>`;
+    for(let j=0;j<12;j++){const T=md(S.key+7*j),a=-90+30*j,on=T===mk,n=k=>N[k+T];
+      h+=ln(N['D:'+md(T+7)],n('D:'),pol(cx,cy,rD/Math.cos(Math.PI/12),a+30),es(on));
+      h+=ln(n('D:'),n('T:'),null,es(on));h+=ln(n('D:'),n('A:'),null,es(on,1));h+=ln(n('A:'),n('T:'),null,es(on,1));h+=ln(n('O:'),n('T:'),null,es(on))}
+    h+=`<text class="ctr" x="${cx}" y="${cy+R*.04}" style="font-size:${R*.12}px">${esc(kname(mk))}</text>`;
+  }
+  const cK=locate(cur()),used=new Set(S.prog.map(locate)),sg=new Set(playing?[]:suggestions().map(s=>locate(s.it))),lK=live?locate(itm(live,mo)):null;
+  for(let i=1;i<S.prog.length;i++){const A=N[locate(S.prog[i-1])],B=N[locate(S.prog[i])];if(!A||!B||A===B)continue;
+    const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,D=Math.hypot(dx,dy)||1,o=Math.min(30,D*.18),on=i===S.sel;
+    h+=`<path d="M${A.x},${A.y} Q${mx-dy/D*o},${my+dx/D*o} ${B.x},${B.y}" fill="none" style="stroke:${on?col(chord(S.prog[i]).f):'var(--ink)'};stroke-opacity:${on?1:.3};stroke-width:${on?4:2.5};stroke-linecap:round"/>`}
+  const rank={far:0,near:1};L.sort((a,b)=>(rank[a.lv]??2)-(rank[b.lv]??2));
+  for(const n of L){const c=chord(n.it),cls=['n',n.lv,n.key===cK&&'on',used.has(n.key)&&'used',n.key===lK&&n.key!==cK&&'live',n.hub&&'hub'].filter(Boolean).join(' ');
+    h+=`<g class="${cls}" data-it="${esc(n.it)}" style="--c:var(--${QC[n.q]});--on:${QON[n.q]}" tabindex="0" role="button" aria-label="${esc(c.name)} ${esc(c.lab)} · ${esc(kname(c.k))} 장조">`;
+    if(sg.has(n.key))h+=`<circle class="ring" cx="${n.x}" cy="${n.y}" r="${n.r+5}"/>`;
+    h+=`<circle class="b" cx="${n.x}" cy="${n.y}" r="${n.r}"/><text class="nm" x="${n.x}" y="${n.y+fs*.36}" style="font-size:${fs}px"${n.label.length*fs*.6>n.r*1.8?` textLength="${n.r*1.8}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(n.label)}</text></g>`}
+  svg.innerHTML=h;
+}
 function draw(){
-  fig.classList.toggle('tall',S.view==='flow'&&fig.clientWidth<440);
+  fig.classList.toggle('tall',S.view==='flow'&&fig.clientWidth<440);fig.classList.toggle('big',isBig());
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  if(isBig()){drawBig(W,H);return}
   layout(W,H);
   const mo=mapOff(),c=cur(),cid=c?parse(c)[1]===mo&&parse(c)[0]:null;
   const sug=suggestions().filter(s=>parse(s.it)[1]===mo).map(s=>parse(s.it)[0]);
   const used=new Set(S.prog.filter(it=>parse(it)[1]===mo).map(it=>parse(it)[0]));
-  let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mute)"/></marker></defs>`;
+  let h=DEFS;
   if(GEO.type==='rad')for(const k in ANG)h+=`<line x1="${GEO.cx}" y1="${GEO.cy}" x2="${P[k][0]}" y2="${P[k][1]}" style="stroke:var(--line);stroke-width:1.5"/>`;
   for(const [a,b] of FLOW)h+=edge(a,b,'fill="none" style="stroke:var(--mute);stroke-opacity:.6;stroke-width:1.5" marker-end="url(#ah)"');
-  for(let i=1;i<S.prog.length;i++){const [ia,oa]=parse(S.prog[i-1]),[ib,ob]=parse(S.prog[i]);if(oa!==mo||ob!==mo||ia===ib)continue;
+  for(let i=1;i<S.prog.length;i++){const [ia,oa]=parse(S.prog[i-1]),[ib,ob]=parse(S.prog[i]);if(oa!==mo||ob!==mo||ia===ib||!P[ia]||!P[ib])continue;
     const A=P[ia],B=P[ib],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,off=Math.min(26,L*.16);
     const on=i===S.sel,f=chord(S.prog[i]).f;
     h+=`<path d="M${A[0]},${A[1]} Q${mx-dy/L*off},${my+dx/L*off} ${B[0]},${B[1]}" fill="none" style="stroke:${on?col(f):'var(--ink)'};stroke-opacity:${on?1:.22};stroke-width:${on?4:2.5};stroke-linecap:round"/>`}
-  if(cid&&!playing)for(const s of sug){if(s!==cid)h+=edge(cid,s,'fill="none" style="stroke:var(--ink);stroke-opacity:.5;stroke-width:1.5;stroke-dasharray:3 5"')}
+  if(cid&&P[cid]&&!playing)for(const s of sug){if(s!==cid&&P[s])h+=edge(cid,s,'fill="none" style="stroke:var(--ink);stroke-opacity:.5;stroke-width:1.5;stroke-dasharray:3 5"')}
   for(const id of IDS){const [x,y,rr]=P[id],ch=chord(itm(id,mo)),on=id===cid,sg=!playing&&sug.includes(id);
     h+=`<g class="n${on?' on':''}${used.has(id)?' used':''}${id===live&&!on?' live':''}" data-id="${id}" style="--c:${col(ch.f)};--on:${onc(ch.f)}" tabindex="0" role="button" aria-label="${esc(ch.name)} ${esc(ch.lab)}">`;
     if(sg)h+=`<circle class="ring" cx="${x}" cy="${y}" r="${rr+7}"/>`;
@@ -346,8 +411,9 @@ function draw(){
   svg.innerHTML=h;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
-svg.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)insert([itm(g.dataset.id,mapOff())])});
-svg.addEventListener('keydown',e=>{const g=e.target.closest('[data-id]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();insert([itm(g.dataset.id,mapOff())])}});
+const pick=g=>insert([g.dataset.it||itm(g.dataset.id,mapOff())]);
+svg.addEventListener('click',e=>{const g=e.target.closest('[data-id],[data-it]');if(g)pick(g)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('[data-id],[data-it]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g)}});
 
 /* piano */
 const LO=48,HI=72,WH=[0,2,4,5,7,9,11];
@@ -366,15 +432,23 @@ function renderKb(c){
 }
 
 /* panels */
+const VIEWS=[['vRad','rad'],['vFlow','flow'],['vStar','star'],['vRing','ring']];
+const HINT={
+  star:'12개 키를 5도권 순서로 둘렀어요. 가지마다 안쪽부터 I ii iii IV V vi vii°이고, 지금 키의 가지만 또렷해요. 점선은 이웃 키와 함께 쓰는 공통 코드라서, 그 코드를 밟고 옆 가지로 넘어가면 자연스럽게 전조돼요.',
+  ring:'안쪽 고리는 도미넌트 7 코드예요. 고리를 따라 5도씩 내려가며 계속 끌어당기다가 바깥의 장 코드로 풀려요. 초록 증3화음은 반음 밀어 올려 해결하고, 맨 바깥 보라색 감7 코드는 굵게 표시된 넷이 사실 같은 코드라서 하나로 네 키의 문을 열 수 있어요.'
+};
 function render(){
   const c=cur()?chord(cur()):null,mo=mapOff();
-  $('vRad').setAttribute('aria-pressed',S.view==='rad');$('vFlow').setAttribute('aria-pressed',S.view==='flow');
+  VIEWS.forEach(([b,v])=>$(b).setAttribute('aria-pressed',S.view===v));
+  $('vHint').textContent=HINT[S.view]||'';
+  $('legend').innerHTML=isBig()?'<span style="--c:var(--maj)">장 코드</span><span style="--c:var(--min)">단 코드</span><span style="--c:var(--d)">도미넌트 7</span><span style="--c:var(--dim)">감 코드</span><span style="--c:var(--aug)">증 코드</span><span class="ar">해결 방향</span>'
+    :'<span style="--c:var(--t)">안정 (토닉)</span><span style="--c:var(--s)">이동 (서브도미넌트)</span><span style="--c:var(--d)">긴장 (도미넌트)</span><span style="--c:var(--x)">강한 끌림 (세컨더리)</span><span class="ar">자연스러운 흐름 방향</span>';
   $('mk').innerHTML=`지금 지도 <b>${kname(S.key+mo)} 장조</b>${mo?` · 원래 ${kname(S.key)}`:''}`;
   let d='<span>전조 문</span>'+SEC.map(x=>{const dom=chord(itm('V/'+x,mo)),no=md(mo+DEG[x][0]);
     return`<button class="door" data-d="${esc(itm('V/'+x,mo))}|${esc(itm('I',no))}" title="${esc(dom.name)}을 거쳐 ${kname(S.key+no)} 장조로"><b>${esc(dom.name)}</b> → ${kname(S.key+no)} 장조</button>`}).join('');
   if(mo)d+=`<button class="door home" data-d="V|I"><b>${esc(chord('V').name)}</b> → 원래 ${kname(S.key)} 장조</button>`;
   $('doors').innerHTML=d;
-  $('now').innerHTML=c?`<div class="big">${esc(c.name)}</div><div class="meta" style="--c:${col(c.f)}"><i>${esc(c.lab)}</i> · ${FNAME[c.f]} · ${kname(c.k)} 장조</div><div class="notes">구성음 ${c.pcs.map(p=>nm(p,c.k)).join(' · ')}</div>`
+  $('now').innerHTML=c?`<div class="big">${esc(c.name)}</div><div class="meta" style="--c:${col(c.f)}"><i>${esc(c.lab)}</i> · ${FNAME[c.f]} · ${kname(c.k)} 장조</div><div class="notes">구성음 ${c.pcs.map((p,i)=>c.q==='o'&&i===3?FL[p]:nm(p,c.k)).join(' · ')}</div>`
     :`<div class="big">시작</div><div class="meta">아직 고른 코드가 없어요. 아래 추천이나 지도에서 첫 코드를 골라 보세요.</div>`;
   $('nextT').textContent=c?`${c.name} 다음에 이걸 쳐 보세요`:'첫 코드로 이걸 쳐 보세요';
   $('next').innerHTML=suggestions().map(s=>{const n=chord(s.it);return`<button class="${s.door?'dr':''}" data-it="${esc(s.it)}" style="--c:${col(n.f)}" ${playing?'disabled':''}><span class="dot"></span><span class="cn">${esc(n.name)}<small>${esc(n.lab)}</small></span><span class="fe">${esc(s.fe)}</span></button>`}).join('');
@@ -394,8 +468,7 @@ function render(){
 $('next').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)insert([b.dataset.it])});
 $('doors').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)insert(b.dataset.d.split('|'))});
 $('strip').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;S.sel=+b.dataset.i;audition([S.prog[S.sel]]);render()});
-$('vRad').addEventListener('click',()=>{S.view='rad';render()});
-$('vFlow').addEventListener('click',()=>{S.view='flow';render()});
+VIEWS.forEach(([b,v])=>$(b).addEventListener('click',()=>{S.view=v;render()}));
 $('play').addEventListener('click',play);
 $('undo').addEventListener('click',()=>{if(!hist.length)return;const [p,s]=JSON.parse(hist.pop());S.prog=p;S.sel=s;render()});
 $('del').addEventListener('click',()=>{if(!S.prog.length)return;snap();S.prog.splice(S.sel,1);S.sel=Math.min(S.sel,S.prog.length-1);render()});
@@ -411,7 +484,7 @@ $('loop').addEventListener('change',e=>{S.loop=e.target.checked;save()});
 $('bpm').addEventListener('input',e=>{S.bpm=+e.target.value;$('bpmv').textContent=S.bpm;render()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cp').textContent);$('copy').textContent='복사됨'}catch(e){$('copy').textContent='직접 선택해 복사하세요'}setTimeout(()=>$('copy').textContent='복사',1800)});
 /* MIDI */
-const SHAPES=[['',[0,4,7]],['m',[0,3,7]],['dim',[0,3,6]],['aug',[0,4,8]],['sus4',[0,5,7]],['sus2',[0,2,7]],['7',[0,4,7,10]],['maj7',[0,4,7,11]],['m7',[0,3,7,10]],['m7♭5',[0,3,6,10]],['dim7',[0,3,6,9]],['6',[0,4,7,9]],['m6',[0,3,7,9]],['add9',[0,2,4,7]],['7',[0,4,10]],['maj7',[0,4,11]],['m7',[0,3,10]]];
+const SHAPES=[['',[0,4,7]],['m',[0,3,7]],['dim',[0,3,6]],['+',[0,4,8]],['sus4',[0,5,7]],['sus2',[0,2,7]],['7',[0,4,7,10]],['maj7',[0,4,7,11]],['m7',[0,3,7,10]],['m7♭5',[0,3,6,10]],['dim7',[0,3,6,9]],['6',[0,4,7,9]],['m6',[0,3,7,9]],['add9',[0,2,4,7]],['7',[0,4,10]],['maj7',[0,4,11]],['m7',[0,3,10]]];
 let midi=null,sus=false,dt=0,recFlag=false,lastRec=null;const pend=new Set(),voices={};
 const pkey=a=>[...new Set(a)].sort((x,y)=>x-y).join(',');
 const pt=t=>performance.now()+Math.max(0,(t-(ctx?ctx.currentTime:0))*1000);
@@ -424,7 +497,7 @@ function vOn(m,vel){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.01);g.gain.setTargetAtTime(vel*.4,t+.05,.4);o1.start(t);o2.start(t);voices[m]={g,o:[o1,o2]};
 }
 function vOff(m){const v=voices[m];if(!v)return;delete voices[m];const t=ctx.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(Math.max(v.g.gain.value,.0001),t);v.g.gain.exponentialRampToValueAtTime(.0001,t+.35);v.o.forEach(o=>o.stop(t+.4))}
-function matchMap(pcs,mo){const kk=pkey(pcs);for(const id of IDS)for(const so of [true,false])if(pkey(chord(itm(id,mo),so).pcs)===kk)return id;return null}
+function matchMap(pcs,mo){const kk=pkey(pcs);for(const id of ALL)for(const so of [true,false])if(pkey(chord(itm(id,mo),so).pcs)===kk)return id;return null}
 function nameChord(pcs,bass,k){const sc=WH.map(i=>md(k+i)),nx=p=>sc.includes(p)?nm(p,k):(FLATK.includes(k)||!FLATK.length?nm(p,k):FL[p]),kk=pkey(pcs);for(const r of [bass,...pcs.filter(p=>p!==bass)])for(const [suf,ivs] of SHAPES)if(pkey(ivs.map(i=>md(r+i)))===kk)return nx(r)+suf+(r!==bass?'/'+nx(bass):'');return pcs.map(nx).join(' ')}
 function showLive(name,id,note){const el=$('mLive');if(!name){el.textContent='건반으로 코드를 쳐 보세요';return}el.innerHTML=esc(name)+(id?`<small>${esc(id)} · 지도에서 빛나요</small>`:'')+(note?`<small>${esc(note)}</small>`:'')}
 function evalChord(){
