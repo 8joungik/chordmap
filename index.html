@@ -471,12 +471,12 @@ function normSec(s){
   delete s.mel;
   if(!Number.isInteger(s.same))s.same=null}
 if(legacy)S.secs=legacy.map(s=>({n:s.n||'벌스',bars:pack((s.prog||[]).filter(isC)),lyr:[],org:[],same:null}));
-if(!Array.isArray(S.secs)||!S.secs.length){const f=S.fillp;S.secs=buildForm(0,true);S.secs.forEach((s,i)=>{if(i&&!f&&s.same==null)s.bars=blank(s.bars.length)});S.cs=2;S.cb=0;S.cj=0}
+if(!Array.isArray(S.secs)||!S.secs.length){S.secs=[{n:'곡',bars:blank(16),lyr:[],org:[],same:null}];S.cols=4;S.cs=0;S.cb=0;S.cj=0}
 S.secs.forEach(normSec);
 S.secs.forEach((s,i)=>{if(s.same!=null&&!(s.same!==i&&S.secs[s.same]&&S.secs[s.same].same==null))s.same=null});
 /* the song is one continuous chart, no verse/chorus split */
 function oneSec(){if(S.secs.some(s=>s.kind))return;if(S.secs.length<=1){if(S.secs[0]){S.secs[0].same=null;S.secs[0].n='곡'}return}const bars=[],lyr=[],org=[];
-  S.secs.forEach((s,si)=>{const o=OB(si);o.bars.forEach((b,i)=>{bars.push(clone(b));lyr.push(s.lyr[i]||'');org.push(o.org[i]||'')})});
+  S.secs.forEach(s=>{const o=s.same!=null&&S.secs[s.same]?S.secs[s.same]:s;o.bars.forEach((b,i)=>{bars.push(clone(b));lyr.push(s.lyr[i]||'');org.push(o.org[i]||'')})});
   S.secs=[{n:'곡',bars:bars.slice(0,128),lyr:lyr.slice(0,128),org:org.slice(0,128),same:null}];S.cs=0}
 oneSec();
 const hist=[];
