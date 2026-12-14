@@ -26,7 +26,8 @@ button:disabled,select:disabled,input:disabled{opacity:.45;cursor:default}
 h1{font:700 clamp(32px,5vw,46px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0}
 .top p{margin:6px 0 0;color:var(--mute);max-width:46ch}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.ctl label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+.ctl label,.tlab{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+.tlab .seg button{min-width:40px;font:600 15px Outfit,sans-serif}
 select{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font-size:16px}
 input[type=text]{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font-size:16px}
 textarea{display:block;width:100%;margin-top:12px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font:14px/1.6 ui-monospace,Consolas,monospace;resize:vertical}
@@ -47,6 +48,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .formbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;border-top:1px solid var(--line);padding-top:16px}
 .formbar h2{margin:0 6px 0 0}
 .imp{margin-top:4px}
+.gridp{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start;margin-top:14px}
+.gp{display:grid;grid-template-columns:repeat(8,26px);gap:4px;touch-action:none}
+.gp button{width:26px;height:26px;border:1.5px solid var(--line);border-radius:5px;background:var(--bg);padding:0;cursor:pointer}
+.gp button.on{background:color-mix(in srgb,var(--t) 30%,var(--bg));border-color:var(--t)}
+.gp button.sb{box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--ink) 35%,transparent)}
+.gi{display:flex;flex-direction:column;gap:6px;max-width:340px}
+.gi b{font:600 26px Outfit,sans-serif}
+.gi span{font-size:14px}
+.gi .small{margin:4px 0 0}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;margin-bottom:10px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.drop.over{border-color:var(--t);background:color-mix(in srgb,var(--t) 8%,var(--bg))}
+.drop img{max-height:90px;max-width:160px;border-radius:6px;border:1px solid var(--line)}
 .stick{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;margin-top:12px;border-bottom:1px solid var(--line)}
 .arr{display:flex;gap:3px;align-items:stretch;overflow-x:auto;scrollbar-width:thin}
 .ab{flex:var(--n) 1 0;min-width:54px;border:0;background:none;border-radius:8px;padding:4px 6px 6px;text-align:left;cursor:pointer}
@@ -82,7 +95,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .sq{width:38px;height:38px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;font-size:18px;line-height:1}
 .sh .btn{height:38px;padding:0 12px;font-size:14px}
 .sh select{height:38px;font-size:14px}
-.bars{--bl:color-mix(in srgb,var(--ink) 45%,transparent);display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.bars{--bl:color-mix(in srgb,var(--ink) 45%,transparent);display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
 .bar{box-shadow:inset 1.5px 0 var(--bl),1.5px 0 var(--bl);padding:3px 5px 5px 7px;display:flex;flex-direction:column;gap:1px;min-height:62px}
 .bar.fin{box-shadow:inset 1.5px 0 var(--bl),3.5px 0 var(--ink)}
 .bar.cur{background:var(--panel)}
@@ -195,7 +208,7 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
 .midi{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
 #mLive{font:600 clamp(22px,3vw,28px)/1.2 Outfit,"IBM Plex Sans KR",sans-serif;margin:14px 0 0}
 #mLive small{font:400 14px "IBM Plex Sans KR",sans-serif;color:var(--mute);margin-left:10px}
-@media(max-width:900px){.bars{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.bars{grid-template-columns:repeat(var(--colsm,4),minmax(0,1fr))}}
 @media(max-width:820px){.stage,.work{grid-template-columns:minmax(0,1fr)}.fig{height:auto;aspect-ratio:1/1;max-height:520px}.stick{position:static}}
 .fig.tall{height:680px;aspect-ratio:auto;max-height:none}
 .fig.big{height:clamp(440px,52vw,660px)}
@@ -222,21 +235,27 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
   </div>
   <div class="ctl">
     <label for="key">키 <select id="key"></select></label>
-    <label for="mode">조성 <select id="mode"><option value="maj">장조</option><option value="min">단조</option></select></label>
+    <label for="mode">조성 <select id="mode"><option value="maj">장조</option><option value="min">단조</option><option value="dor">도리안</option><option value="mix">믹솔리디안</option><option value="lyd">리디안</option><option value="phr">프리지안</option></select></label>
     <label for="ts">박자 <select id="ts"><option value="4">4/4</option><option value="3">3/4</option></select></label>
-    <label class="tog" for="sev"><input type="checkbox" id="sev" checked>세븐스</label>
+    <span class="tlab">텐션 <span class="seg sm" id="tens" role="group" aria-label="모든 코드에 얹을 텐션"><button data-t="sev" title="세븐스">7</button><button data-t="t9" title="9th">9</button><button data-t="t11" title="11th, 단·반감 코드에만">11</button><button data-t="t13" title="13th, 장·도미넌트 코드에만">13</button></span></span>
     <label for="pat">리듬 <select id="pat"><option value="long">롱톤</option><option value="beat">4비트</option><option value="eight">8비트</option><option value="arp">아르페지오</option><option value="sync">싱코페이션</option><option value="waltz">왈츠</option></select></label>
   </div>
 </header>
 <section class="wrap" id="song">
   <div class="formbar">
     <h2>곡 틀</h2>
-    <label class="bpm" for="form">구성 <select id="form"></select></label>
-    <label class="tog" for="fillp"><input type="checkbox" id="fillp">기본 진행으로 채우기</label>
-    <button class="btn" id="formGo">이 틀로 새로 짜기</button>
+    <button class="btn" id="gridT" aria-expanded="false" aria-controls="grid">기본틀</button>
     <button class="btn" id="impT" aria-expanded="false" aria-controls="imp">악보 가져오기</button>
+    <label class="bpm" for="form">표준 구성 <select id="form"></select></label>
+    <button class="btn" id="formGo">이 구성으로 짜기</button>
+    <label class="tog" for="fillp"><input type="checkbox" id="fillp">기본 진행으로 채우기</label>
+  </div>
+  <div class="gridp" id="grid" hidden>
+    <div class="gp" id="gp" role="grid" aria-label="한 줄 마디 수와 줄 수 고르기"></div>
+    <div class="gi"><b id="gSize">4 × 4</b><span id="gInfo"></span><span class="small">가로는 한 줄에 놓을 마디, 세로는 줄 수예요. 두 줄마다 섹션 하나로 나눠요. 칸을 누르면 지금 곡 대신 이 틀이 깔리고, 되돌리기로 살릴 수 있어요.</span></div>
   </div>
   <div class="imp" id="imp" hidden>
+    <div class="drop" id="drop"><span>악보 사진이나 스캔 이미지를 여기로 끌어 놓거나 붙여 넣으세요. 마디줄을 세어서 같은 줄·마디 수로 빈 틀을 만들어요.</span><button class="btn" id="imgPick">이미지 고르기</button><input type="file" id="imgIn" accept="image/*" hidden><img id="imgPrev" alt="불러온 악보" hidden></div>
     <textarea id="impTx" rows="9" spellcheck="false" aria-label="코드 악보 텍스트" placeholder="[벌스 1]&#10;| C | Am7 | F G | C |&#10;| 첫 마디 가사 | 둘째 마디 | 셋째 | 넷째 |&#10;[코러스]&#10;| F | G | Em7 A7 | Dm7 G7 |"></textarea>
     <div class="tp"><button class="btn pri" id="impGo">곡으로 불러오기</button><label class="tog" for="impKey"><input type="checkbox" id="impKey" checked>키 자동으로 찾기</label><span class="small" id="impMsg" style="margin:0"></span></div>
     <p class="small">마디는 | 로 나누고, 섹션 이름은 [벌스 1]처럼 대괄호로 적어요. 코드 줄 바로 아래에 | 로 나눈 글 줄이 있으면 가사로 들어가요. 첫 칸이 "원래 코드", "가사"인 표 줄과 ChordPro 형식도 읽어요. 한 마디에 코드가 둘이면 C G 또는 C - G, 박을 나눌 때는 C / G / 처럼 적어요. (G7)처럼 괄호로 감싼 코드는 생략 가능으로 표시돼요. 지금 곡은 지워지지만 되돌리기로 살릴 수 있어요.</p>
@@ -337,10 +356,13 @@ const FDESC={t:'집처럼 편안해서 쉬어 가거나 곡을 끝내기 좋아�
 const QC={M:'maj',m:'min',D:'d',h:'dim',o:'dim',A:'aug'};
 const QON={M:'#ffffff',m:'#00242c',D:'#1a1300',h:'#ffffff',o:'#ffffff',A:'#0f2400'};
 const STAR=['I','ii','iii','IV','V','vi','vii'];
-const MINO=['vi','vii','I','ii','iii','IV','V'];
+/* modes: tonic degree inside the parent major key that S.key names */
+const MODES={maj:[0,'장조',''],min:[9,'단조','m'],dor:[2,'도리안',' dorian'],mix:[7,'믹솔리디안',' mixolydian'],lyd:[5,'리디안',' lydian'],phr:[4,'프리지안',' phrygian']};
+const RN=['I','♭II','II','♭III','III','IV','♯IV','V','♭VI','VI','♭VII','VII'];
+const TD=()=>(MODES[S.mode]||MODES.maj)[0];
+const ORD=()=>{const i=STAR.findIndex(id=>DEG[id][0]===TD());return[...STAR.slice(i),...STAR.slice(0,i)]};
 const BOR=['iv','bIII','bVI','bVII','bII7'];
 const LABM={bIII:'♭III',bVI:'♭VI',bVII:'♭VII',bII7:'♭II7'};
-const MINL={I:'III',ii:'iv',iii:'v',IV:'VI',V:'VII',vi:'i',vii:'ii°','vii°7':'ii°7','V+':'VII+',iv:'vi',bIII:'♭V',bVI:'♭I',bVII:'♭II',bII7:'♭IV7'};
 const ANG={ii:-90,iii:-30,V:30,vii:90,IV:150,vi:210};
 const SEC=['ii','iii','IV','V','vi'];
 const IDS=['I','ii','iii','IV','V','vi','vii',...SEC.map(x=>'V/'+x)];
@@ -399,7 +421,7 @@ try{const v=JSON.parse(localStorage.getItem('chordmap2')||'null');
   if(v&&Array.isArray(v.secs))S=Object.assign(S,v);
   else{const o=JSON.parse(localStorage.getItem('chordmap1')||'null');if(o&&Array.isArray(o.prog)){legacy=Array.isArray(o.secs)&&o.secs.length?o.secs:[{n:'벌스',prog:o.prog,mel:o.mel}];for(const k of ['key','mode','ts','sev','pat','bpm','loop','view','tier','hov','met','mOn','mIn','mOut','mCh','mRec','thru','synth'])if(k in o)S[k]=o[k]}}
 }catch(e){}
-S.ts=S.ts===3?3:4;
+S.ts=S.ts===3?3:4;if(!MODES[S.mode])S.mode='maj';S.cols=Math.min(8,Math.max(1,+S.cols||4));for(const k of['t9','t11','t13'])S[k]=!!S[k];
 function slotBeats(n){const b=Math.floor(S.ts/n),r=S.ts-b*n;return Array.from({length:n},(_,i)=>b+(i<r?1:0))}
 /* pack a beat-length progression into bars of slots */
 function pack(items){const bars=[];let parts=[],fill=0;
@@ -431,9 +453,14 @@ function fixCur(){S.cs=Math.min(Math.max(0,S.cs|0),S.secs.length-1);const bars=O
 fixCur();
 const nm=(pc,k)=>(FLATK.includes(md(k))?FL:SH)[md(pc)];
 const kname=k=>KN[md(k)];
-const kl=k=>S.mode==='min'?KNM[md(k+9)]+' 단조':KN[md(k)]+' 장조';
-const Lt=x=>S.mode==='min'?(MINL[x]||LABM[x]||x):(LABM[x]||x);
-const L=id=>id.startsWith('V/')?(S.mode==='min'&&id==='V/vi'?'V':'V/'+Lt(id.slice(2))):Lt(id);
+const tname=k=>(S.mode==='min'?KNM:KN)[md(k+TD())];
+const kl=k=>tname(k)+' '+(MODES[S.mode]||MODES.maj)[1];
+function L(id){
+  if(S.mode==='maj')return id.startsWith('V/')?'V/'+(LABM[id.slice(2)]||id.slice(2)):(LABM[id]||id);
+  if(S.mode==='min'&&id==='V/vi')return'V';
+  if(id.startsWith('V/'))return'V/'+L(id.slice(2));
+  const [deg,q]=DEG[id];let s=RN[md(deg-TD())];if('mho'.includes(q))s=s.toLowerCase();
+  return s+(q==='h'?'ø':q==='o'?'°7':q==='A'?'+':id==='bII7'?'7':'')}
 function chord(it,so){
   const o=px(it),id=o.id,off=o.off,k=md(S.key+off),sec=id.startsWith('V/');let deg,q,f;
   if(sec){deg=md(DEG[id.slice(2)][0]+7);q='D';f='x'}else{deg=DEG[id][0];q=DEG[id][1];f=FN[id]}
@@ -446,10 +473,17 @@ function chord(it,so){
   else if(e==='sus2'){ivs=[0,2,7];suf='sus2'}
   else if(e==='add9'){ivs=[...tri,14];suf=(q==='m'?'m':'')+'add9'}
   else if(e==='6'){ivs=[...tri,9];suf=q==='m'?'m6':'6'}
-  else{ivs=seven?sv:tri;suf=seven?Qd[3]:Qd[1]}
+  else{ivs=seven?sv:tri;suf=seven?Qd[3]:Qd[1];
+    /* global tensions: 9 on maj/min/dom, 11 on min/half-dim, 13 on maj/dom */
+    const g=so===undefined,t9=g&&S.t9&&'MmD'.includes(q),t11=g&&S.t11&&'mh'.includes(q),t13=g&&S.t13&&'MD'.includes(q);
+    if(seven&&(t9||t11||t13)){ivs=[...sv,...(t9?[14]:[]),...(t11?[17]:[]),...(t13?[21]:[])];
+      const k=(t9?'9':'')+(t11?'11':'')+(t13?'13':''),base={M:'maj',m:'m',D:'',h:'m'}[q];
+      const clean={M:{'9':'maj9','913':'maj13'},m:{'9':'m9','911':'m11'},D:{'9':'9','913':'13'}}[q];
+      suf=clean&&clean[k]?clean[k]:Qd[3]+'('+[t9&&'9',t11&&'11',t13&&'13'].filter(Boolean).join(',')+')'}
+    else if(!seven&&t9){ivs=[...tri,14];suf=(q==='m'?'m':'')+'add9'}}
   const tones=ivs.filter(i=>i<12),inv=so===undefined?Math.min(o.inv,tones.length-1):0,bass=md(root+tones[inv]);
   const name=so===undefined&&o.raw?o.raw:nn(root)+suf+(inv?'/'+nn(bass):'');
-  return{it,id,off,k,root,bass,f,q,ivs,inv,ext:e,opt:o.opt,name,nn,pcs:ivs.map(i=>md(root+i)),deg:sec?'→ '+(S.mode==='min'&&id==='V/vi'?'i':Lt(id.slice(2))):L(id),lab:L(id)+(e?EXTL[e]:'')+(inv?` ${inv}전위`:'')};
+  return{it,id,off,k,root,bass,f,q,ivs,inv,ext:e,opt:o.opt,name,nn,pcs:ivs.map(i=>md(root+i)),deg:sec?'→ '+L(id.slice(2)):L(id),lab:L(id)+(e?EXTL[e]:'')+(inv?` ${inv}전위`:'')};
 }
 const itm=(id,off)=>off?id+'@'+off:id;
 const col=f=>`var(--${f})`;
@@ -620,7 +654,7 @@ function drawBig(W,H){
   const cx=W/2,cy=H/2,R=Math.min(W,H)/2-6,mo=mapOff(),mk=md(S.key+mo),rel=t=>md(t-S.key),N={},Ls=[];let h=DEFS,fs;
   const add=n=>{N[n.key]=n;Ls.push(n)},ln=(A,B,C,st)=>arw([A.x,A.y,A.r],[B.x,B.y,B.r],C,st);
   const es=(on,dash)=>`fill="none" style="stroke:var(--${on?'ink':'mute'});stroke-opacity:${on?.7:.28};stroke-width:${on?1.8:1.2}${dash?';stroke-dasharray:3 4':''}" marker-end="url(#ah)"`;
-  const ctr=S.mode==='min'?KNM[md(mk+9)]+'m':kname(mk);
+  const ctr=tname(mk)+(S.mode==='min'?'m':'');
   if(S.view==='star'){
     const r0=R*.25,sp=(R*.94-r0)/6,nr=Math.max(9,Math.min(17,(sp-3)/2));fs=Math.max(8,nr*.72);
     for(let j=0;j<12;j++){const K=md(S.key+7*j),a=-90+30*j,rk=md(K-mk),lv=!rk?'':rk===7||rk===5?'near':'far';
@@ -790,7 +824,8 @@ const HINT={
   ring:'안쪽 고리는 도미넌트 7 코드예요. 고리를 따라 5도씩 내려가며 계속 끌어당기다가 바깥의 장 코드로 풀려요. 초록 증3화음은 반음 밀어 올려 해결하고, 맨 바깥 보라색 감7 코드는 굵게 표시된 넷이 사실 같은 코드라서 하나로 네 키의 문을 열 수 있어요.'
 };
 const pbtn=(it,n)=>{const c=chord(it);return`<button class="pb" data-it="${esc(it)}" style="--c:${col(c.f)}"${n?` title="단축키 ${n}"`:''} ${playing?'disabled':''}><b>${esc(L(c.id))}</b><small>${esc(c.name)}</small></button>`};
-function renderPal(){const mo=mapOff();$('pal').innerHTML=`<span class="lbl">${esc(kl(S.key+mo))}</span>`+(S.mode==='min'?MINO:STAR).map((id,i)=>pbtn(itm(id,mo),i+1)).join('')+(S.mode==='min'?'<span class="lbl">화성단조·나폴리</span>'+['V/vi','bVII'].map(id=>pbtn(itm(id,mo))).join(''):'<span class="lbl">빌려온 코드</span>'+BOR.map(id=>pbtn(itm(id,mo))).join(''))}
+function renderPal(){const mo=mapOff(),ex=S.mode==='maj'?['빌려온 코드',BOR]:S.mode==='min'?['화성단조·나폴리',['V/vi','bVII']]:null;
+  $('pal').innerHTML=`<span class="lbl">${esc(kl(S.key+mo))}</span>`+ORD().map((id,i)=>pbtn(itm(id,mo),i+1)).join('')+(ex?`<span class="lbl">${ex[0]}</span>`+ex[1].map(id=>pbtn(itm(id,mo))).join(''):'')}
 function renderArr(){let tb=0;const h=S.secs.map((s,si)=>{const o=OB(si);tb+=o.bars.length;
     return`<button class="ab" data-pick="${si}" aria-pressed="${si===S.cs}" style="--n:${o.bars.length}" title="${esc(s.n)} ${o.bars.length}마디"><b>${esc(s.n)}<small>${o.bars.length}</small></b><i>${o.bars.map(bar=>{const f=bar.find(isC);return`<u style="--c:${f?col(chord(f).f):'var(--line)'}"></u>`}).join('')}</i></button>`}).join('');
   const sec=Math.round(tb*S.ts*60/S.bpm);$('arr').innerHTML=h+`<span class="tot">${tb}마디 · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span>`}
@@ -839,7 +874,7 @@ function cpSec(si){const o=OB(si),s=S.secs[si],rows=[];let row=[];
   o.bars.forEach((bar,b)=>{let t=bar.map(it=>{const x=px(it);if(x.id==='%')return bar.length>1?'/':'%';if(x.id==='_')return x.raw?'['+ascii(x.raw)+']':(bar.length>1?'/':'');const n=ascii(chord(it).name);return'['+(x.opt?'('+n+')':n)+']'}).filter(Boolean).join(' ');
     const ly=s.lyr[b];if(ly)t+=(t?' ':'')+ly.replace(/[|[\]]/g,' ');row.push(t||' ');if(row.length===4){rows.push('| '+row.join(' | ')+' |');row=[]}});
   if(row.length)rows.push('| '+row.join(' | ')+' |');return rows.join('\n')}
-const keyTxt=()=>S.mode==='min'?ascii(KNM[md(S.key+9)])+'m':ascii(kname(S.key));
+const keyTxt=()=>ascii(tname(S.key))+(MODES[S.mode]||MODES.maj)[2];
 function chordPro(){
   const env=n=>n.startsWith('벌스')?'verse':n.startsWith('코러스')?'chorus':n.startsWith('브리지')?'bridge':'';
   return`{title: 코드 지도 스케치}\n{key: ${keyTxt()}}\n{tempo: ${S.bpm}}\n{time: ${S.ts}/4}\n`+S.secs.map((s,si)=>{const e=env(s.n),body=cpSec(si);return'\n'+(e?`{start_of_${e}: ${s.n}}\n${body}\n{end_of_${e}}`:`{comment: ${s.n}}\n${body}`)}).join('\n');
@@ -876,6 +911,7 @@ function render(){
   $('presets').innerHTML='<span class="lbl">고른 마디부터 채우기</span>'+PRE.map(([n,p],i)=>`<button data-p="${i}" ${playing?'disabled':''}>${esc(n)}<b>${esc(p.split(' ').map(x=>L(px(x).id)).join('–'))}</b></button>`).join('');
   $('cp').textContent=chordPro();
   $('undo').disabled=!hist.length||playing;$('secClr').disabled=playing;
+  $('sheet').style.setProperty('--cols',S.cols);$('sheet').style.setProperty('--colsm',Math.min(4,S.cols));
   renderArr();renderPal();renderSheet();renderEd();$('why').innerHTML=whyHtml();renderFind();renderKb(c||pc);draw();save();
 }
 /* events */
@@ -916,16 +952,88 @@ $('form').value=S.form;$('fillp').checked=S.fillp;
 $('form').addEventListener('change',e=>{S.form=+e.target.value;save()});
 $('fillp').addEventListener('change',e=>{S.fillp=e.target.checked;save()});
 $('formGo').addEventListener('click',()=>{if(playing)return;snap();S.secs=buildForm(S.form,S.fillp);S.cs=0;S.cb=0;S.cj=0;render();$('song').scrollIntoView({block:'start',behavior:'smooth'})});
-$('impT').addEventListener('click',()=>{const h=!$('imp').hidden;$('imp').hidden=h;$('impT').setAttribute('aria-expanded',String(!h));if(!h)$('impTx').focus()});
+function panel(id){[['grid','gridT'],['imp','impT']].forEach(([p,b])=>{const open=p===id&&$(p).hidden;$(p).hidden=!open;$(b).setAttribute('aria-expanded',String(open))})}
+$('impT').addEventListener('click',()=>{panel('imp');if(!$('imp').hidden)$('impTx').focus()});
 $('impGo').addEventListener('click',()=>importChart($('impTx').value));
-function buildKey(){$('key').innerHTML=(S.mode==='min'?KNM:KN).map((n,v)=>`<option value="${v}">${n}</option>`).join('');$('key').value=S.mode==='min'?md(S.key+9):S.key}
-function syncCtl(){buildKey();$('mode').value=S.mode;$('ts').value=S.ts;$('sev').checked=S.sev;$('pat').value=S.pat;$('bpm').value=S.bpm;$('bpmv').textContent=S.bpm;$('loop').checked=S.loop;$('hov').checked=S.hov;$('met').checked=S.met;$('scope').value=S.scope}
+
+/* basic frame: rows of bars, two rows to a section */
+const GRIDN=['벌스 1','벌스 2','코러스','브리지','코러스 2','아웃트로','코러스 3','태그'];
+function frameFrom(rows){const secs=[];
+  for(let i=0;i<rows.length;i+=2){const nb=Math.min(32,rows[i]+(rows[i+1]||0)),n=GRIDN[secs.length]||'섹션 '+(secs.length+1);
+    const pk=pack(FILLP[kindOf(n)].split(' '));
+    secs.push({n,bars:S.fillp?Array.from({length:nb},(_,k)=>[...pk[k%pk.length]]):blank(nb),lyr:[],org:[],same:null})}
+  return secs}
+function applyFrame(rows,cols){if(playing||!rows.length)return;snap();S.cols=cols;S.secs=frameFrom(rows);S.cs=0;S.cb=0;S.cj=0;render();$('sheet').scrollIntoView({block:'start',behavior:'smooth'})}
+let gHov=null;
+function renderGrid(){const [c,r]=gHov||[S.cols,Math.max(1,Math.ceil(S.secs.reduce((a,s)=>a+s.bars.length,0)/S.cols))];
+  if(!$('gp').children.length)$('gp').innerHTML=Array.from({length:64},(_,i)=>`<button data-c="${i%8+1}" data-r="${Math.floor(i/8)+1}" aria-label="한 줄 ${i%8+1}마디, ${Math.floor(i/8)+1}줄"></button>`).join('');
+  for(const b of $('gp').children){const x=+b.dataset.c,y=+b.dataset.r;b.classList.toggle('on',x<=c&&y<=r);b.classList.toggle('sb',x<=c&&y%2===0&&y<r)}
+  const names=frameFrom(Array(r).fill(c)).map(s=>`${s.n} ${s.bars.length}`);
+  $('gSize').textContent=`${c} × ${r}`;$('gInfo').textContent=`${c*r}마디 · ${names.join(', ')}`}
+$('gridT').addEventListener('click',()=>{panel('grid');gHov=null;renderGrid()});
+$('gp').addEventListener('pointerover',e=>{const b=e.target.closest('[data-c]');if(b){gHov=[+b.dataset.c,+b.dataset.r];renderGrid()}});
+$('gp').addEventListener('pointerleave',()=>{gHov=null;renderGrid()});
+$('gp').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c,r=+b.dataset.r;gHov=null;applyFrame(Array(r).fill(c),c);renderGrid()});
+
+/* score image: find bar lines and count bars per line */
+function otsu(g){const h=new Array(256).fill(0);g.forEach(v=>h[v]++);let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];
+  let sB=0,wB=0,best=0,t=128;for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=g.length-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;t=i}}return t}
+function mergeX(xs,gap){const out=[];xs.sort((a,b)=>a-b).forEach(x=>{if(out.length&&x-out[out.length-1].b<=gap)out[out.length-1].b=x;else out.push({a:x,b:x})});return out}
+async function countBars(file){
+  const bmp=await createImageBitmap(file),W=Math.min(1600,bmp.width),H=Math.round(bmp.height*W/bmp.width);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(bmp,0,0,W,H);
+  const d=cx.getImageData(0,0,W,H).data,g=new Uint8Array(W*H);for(let i=0;i<W*H;i++)g[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)|0;
+  const t=Math.min(otsu(g),200),D=new Uint8Array(W*H);for(let i=0;i<W*H;i++)D[i]=g[i]<t?1:0;
+  const dk=(x,y)=>D[y*W+x];
+  /* staff lines: rows that are mostly dark */
+  const lines=[];for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)n+=D[y*W+x];if(n>W*.35){if(lines.length&&y-lines[lines.length-1].b<=1)lines[lines.length-1].b=y;else lines.push({a:y,b:y})}}
+  const ly=lines.map(l=>(l.a+l.b)/2),staves=[];
+  for(let i=0;i+4<ly.length;){const sp=ly[i+1]-ly[i];let ok=sp>3;for(let k=1;k<4&&ok;k++){const s2=ly[i+k+1]-ly[i+k];ok=Math.abs(s2-sp)<=Math.max(2,sp*.25)}
+    if(ok){staves.push({top:lines[i].a,bot:lines[i+4].b});i+=5}else i++}
+  let rows=[];
+  if(staves.length){
+    const found=staves.map(s=>{const hgt=s.bot-s.top+1;let left=W,right=0;const mid=Math.round((s.top+s.bot)/2);
+      for(let y=s.top;y<=s.bot;y++){for(let x=0;x<W;x++)if(dk(x,y)){left=Math.min(left,x);break}for(let x=W-1;x>=0;x--)if(dk(x,y)){right=Math.max(right,x);break}}
+      const xs=[];for(let x=left;x<=right;x++){let n=0;for(let y=s.top;y<=s.bot;y++)n+=dk(x,y);if(n>=hgt*.96){let w=0;for(let k=-6;k<=6;k++){const xx=x+k;if(xx>=0&&xx<W&&dk(xx,mid-1)&&dk(xx,s.top+Math.round(hgt*.3)))w++}if(w<=8)xs.push(x)}}
+      const bl=mergeX(xs,Math.max(6,hgt*.4)),open=bl.length&&bl[0].a-left<hgt*.6;
+      return{...s,bl,n:Math.max(0,bl.length-(open?1:0)),hgt}});
+    /* staves joined by bar lines through the gap belong to one system (piano, choir) */
+    for(let i=0;i<found.length;i++){const s=found[i],nx=found[i+1];
+      if(nx&&s.bl.length&&s.bl.filter(b=>{const x=Math.round((b.a+b.b)/2);let n=0;for(let y=s.bot;y<=nx.top;y++)n+=dk(x,y)||dk(Math.min(W-1,x+1),y);return n>=(nx.top-s.bot)*.9}).length>=s.bl.length/2){rows.push(s.n);i++}
+      else rows.push(s.n)}
+  }else{
+    /* chord chart: long vertical strokes, much taller than letters */
+    const runs=[];for(let x=0;x<W;x++){let y0=-1;for(let y=0;y<=H;y++){const v=y<H&&dk(x,y);if(v&&y0<0)y0=y;else if(!v&&y0>=0){runs.push({x,a:y0,b:y-1});y0=-1}}}
+    const lens=runs.map(r=>r.b-r.a+1).filter(n=>n>=16&&n<H*.5).sort((a,b)=>b-a),M=lens[Math.min(5,lens.length-1)]||0;
+    if(!M)return{rows:[],staff:false};
+    const tall=runs.filter(r=>r.b-r.a+1>=M*.7&&r.b-r.a+1<H*.5);
+    const grp=[];tall.forEach(r=>{const c=(r.a+r.b)/2;let G=grp.find(gp=>c>=gp.a-4&&c<=gp.b+4);if(!G){G={a:r.a,b:r.b,xs:[]};grp.push(G)}G.a=Math.min(G.a,r.a);G.b=Math.max(G.b,r.b);G.xs.push(r.x)});
+    grp.sort((p,q)=>p.a-q.a).forEach(G=>{const bl=mergeX(G.xs,10);if(bl.length>=2)rows.push(bl.length-1)})}
+  return{rows:rows.filter(n=>n>0&&n<=16),staff:staves.length>0}}
+async function takeImage(file){if(!file||!/^image\//.test(file.type))return;
+  $('imgPrev').src=URL.createObjectURL(file);$('imgPrev').hidden=false;$('impMsg').textContent='마디줄을 세는 중이에요…';
+  try{const r=await countBars(file);
+    if(!r.rows.length){$('impMsg').textContent='마디줄을 찾지 못했어요. 더 밝고 반듯하게 찍은 사진으로 해 보거나, 기본틀에서 줄과 마디 수를 직접 골라 주세요.';return}
+    const cnt={};r.rows.forEach(n=>cnt[n]=(cnt[n]||0)+1);const cols=Math.min(8,+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]),tot=r.rows.reduce((a,b)=>a+b,0);
+    applyFrame(r.rows,cols);
+    $('impMsg').textContent=`${r.staff?'오선':'코드표'} ${r.rows.length}줄에서 마디 ${tot}개를 찾았어요 (줄마다 ${r.rows.join('·')}마디). 코드는 비워 두었으니, 아래 칸에 코드를 적어 불러오면 채워져요. 수가 다르면 기본틀로 바로 고칠 수 있어요.`}
+  catch(e){$('impMsg').textContent='이미지를 읽지 못했어요.'}}
+$('imgPick').addEventListener('click',()=>$('imgIn').click());
+$('imgIn').addEventListener('change',e=>{takeImage(e.target.files[0]);e.target.value=''});
+['dragenter','dragover'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
+['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('over')}));
+$('drop').addEventListener('drop',e=>takeImage(e.dataTransfer.files[0]));
+document.addEventListener('paste',e=>{if($('imp').hidden)return;const f=[...(e.clipboardData?.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();takeImage(f)}});
+function buildKey(){$('key').innerHTML=(S.mode==='min'?KNM:KN).map((n,v)=>`<option value="${v}">${n}</option>`).join('');$('key').value=md(S.key+TD())}
+function renderTens(){document.querySelectorAll('#tens [data-t]').forEach(b=>b.setAttribute('aria-pressed',String(!!S[b.dataset.t])))}
+function syncCtl(){buildKey();renderTens();$('mode').value=S.mode;$('ts').value=S.ts;$('pat').value=S.pat;$('bpm').value=S.bpm;$('bpmv').textContent=S.bpm;$('loop').checked=S.loop;$('hov').checked=S.hov;$('met').checked=S.met;$('scope').value=S.scope}
 syncCtl();
 const stripRaw=()=>S.secs.forEach(s=>{s.bars=s.bars.map(b=>b.map(it=>{if(!isC(it))return it;const o=px(it);if(!o.raw)return it;o.raw='';return bx(o)}))});
-$('key').addEventListener('change',e=>{const v=+e.target.value;S.key=S.mode==='min'?md(v+3):v;stripRaw();const f=focusIt();if(f)audition([f]);render()});
-$('mode').addEventListener('change',e=>{S.mode=e.target.value;buildKey();render()});
+$('key').addEventListener('change',e=>{const v=+e.target.value;S.key=md(v-TD());stripRaw();const f=focusIt();if(f)audition([f]);render()});
+/* an empty song keeps the chosen tonic; a song with chords keeps its chords and only renames the tonic */
+$('mode').addEventListener('change',e=>{const ton=md(S.key+TD()),has=S.secs.some(s=>s.bars.some(b=>b.some(isC)));S.mode=MODES[e.target.value]?e.target.value:'maj';if(!has)S.key=md(ton-TD());buildKey();render()});
+$('tens').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S[b.dataset.t]=!S[b.dataset.t];renderTens();const f=focusIt();if(f)audition([f]);render()});
 $('ts').addEventListener('change',e=>{snap();S.ts=+e.target.value;S.secs.forEach(s=>{s.bars=s.bars.map(b=>b.slice(0,S.ts))});render()});
-$('sev').addEventListener('change',e=>{S.sev=e.target.checked;render()});
 $('pat').addEventListener('change',e=>{S.pat=e.target.value;save()});
 $('loop').addEventListener('change',e=>{S.loop=e.target.checked;save()});
 $('hov').addEventListener('change',e=>{S.hov=e.target.checked;save()});
@@ -939,7 +1047,7 @@ $('print').addEventListener('click',()=>window.print());
 document.addEventListener('keydown',e=>{
   const tg=e.target&&e.target.closest?e.target:document.body;if(tg.closest('input,select,textarea')||e.altKey||e.metaKey)return;
   if(e.ctrlKey){if(e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}return}
-  if(/^[1-7]$/.test(e.key)){e.preventDefault();put([itm((S.mode==='min'?MINO:STAR)[+e.key-1],mapOff())]);return}
+  if(/^[1-7]$/.test(e.key)){e.preventDefault();put([itm(ORD()[+e.key-1],mapOff())]);return}
   const onSl=!!tg.closest('.sl'),free=!tg.closest('button,[role=button]');
   if(e.key===' '&&free){e.preventDefault();play();return}
   if(playing||!(free||onSl))return;
@@ -1122,7 +1230,7 @@ $('mRec').addEventListener('change',e=>{S.mRec=e.target.checked;save()});
 $('thru').addEventListener('change',e=>{S.thru=e.target.checked;save()});
 $('synth').addEventListener('change',e=>{S.synth=e.target.checked;save()});
 window.chordMapMidi={feed:(bytes,name)=>onMsg({data:bytes,target:{name:name||''}})};
-window.chordMapImport=importChart;
+window.chordMapImport=importChart;window.chordMapImage=takeImage;window.chordMapCount=countBars;
 if(S.mOn)connect();
 render();
 }
