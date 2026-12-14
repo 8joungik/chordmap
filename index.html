@@ -179,7 +179,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .door.home{border-color:var(--ink);border-style:solid}
 .side{display:flex;flex-direction:column;gap:18px}
 .now{border-bottom:1px solid var(--line);padding-bottom:16px}
-.now .big{font:700 clamp(40px,6vw,60px)/1 Outfit,"IBM Plex Sans KR",sans-serif;letter-spacing:-.02em}
+.now .nl{font-size:13px;color:var(--mute);margin-bottom:6px}
+.now .big{font:700 clamp(34px,4.5vw,48px)/1 Outfit,"IBM Plex Sans KR",sans-serif;letter-spacing:-.02em}
 .now .meta{margin-top:8px;font-size:15px}
 .now .meta i{font-style:normal;font-weight:600;color:var(--c)}
 .now .notes{color:var(--mute);font-size:14px;margin-top:4px}
@@ -974,8 +975,10 @@ function render(){
     [[5,'IV','버금딸림조, 가장 부드럽게 넘어가요'],[7,'V','딸림조, 한 계단 올라선 듯 밝아져요']].map(([k,r,t])=>door(k,`${kl(S.key+k)}로`,`넘어가는 코드 ${chord(itm('V',k)).name} · ${hn}의 ${r} 키`,t)).join('');
   if(modK)d+=`<p style="margin-top:8px">지금 아래에 ${esc(kl(S.key+modK.k))}로 옮긴 악보가 있어요.</p><button class="btn" data-k="0">전조 지우기</button>`;
   $('doors').innerHTML=d;
-  $('now').innerHTML=c?`<div class="big">${esc(c.name)}</div><div class="meta" style="--c:${col(c.f)}"><i>${esc(c.lab)}</i> · ${FNAME[c.f]} · ${esc(kl(c.k))} · ${ev?ev.beats:S.ts}박</div><div class="notes">구성음 ${c.pcs.map((p,i)=>c.q==='o'&&i===3?FL[p]:c.nn(p)).join(' · ')}</div>`
-    :`<div class="big">${sx==='%'?'유지':'빈 칸'}</div><div class="meta">${esc(S.secs[S.cs].n)} ${S.cb+1}번째 마디${pc?` · 앞 코드 ${esc(pc.name)}`:''}</div><div class="notes">팔레트, 추천, 지도에서 고른 코드가 이 칸에 들어가고 다음 칸으로 넘어가요.</div>`;
+  const sk=S.secs[S.cs],where=(sk.kind==='gap'?'넘어가는 줄 ':sk.kind==='mod'?kl(S.key+sk.k)+' 악보 ':'')+`${S.cb+1}번째 마디`;
+  $('now').innerHTML=`<div class="nl">지금 고른 칸 · ${esc(where)}</div>`+(c?`<div class="big">${esc(c.name)}</div><div class="meta" style="--c:${col(c.f)}"><i>${esc(c.lab)}</i> · ${FNAME[c.f]} · ${esc(kl(c.k))} · ${ev?ev.beats:S.ts}박</div><div class="notes">구성음 ${c.pcs.map((p,i)=>c.q==='o'&&i===3?FL[p]:c.nn(p)).join(' · ')}</div>`+
+      (c.off?`<div class="notes">처음 키 ${esc(kl(S.key))}가 아니라 ${esc(kl(c.k))} 안에서 ${esc(c.lab)} 자리의 코드예요.${sk.kind==='gap'&&c.id==='V'?` ${esc(kl(c.k))}의 V7이라 다음 줄의 ${esc(tname(c.k))}로 끌어당겨요.`:''}</div>`:'')
+    :`<div class="big">${sx==='%'?'유지':'빈 칸'}</div><div class="meta">${pc?`앞 코드 ${esc(pc.name)}`:'첫 칸'}</div><div class="notes">팔레트, 추천, 지도에서 고른 코드가 이 칸에 들어가고 다음 칸으로 넘어가요.</div>`);
   $('nextT').textContent=pc?`${pc.name} 다음에 이걸 쳐 보세요`:'첫 코드로 이걸 쳐 보세요';
   if(!TIERS.some(t=>t[0]===S.tier))S.tier='safe';
   $('tiers').innerHTML=TIERS.map(([v,n])=>`<button data-t="${v}" aria-pressed="${S.tier===v}">${n}</button>`).join('');
