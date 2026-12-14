@@ -525,7 +525,8 @@ function curEv(){const st=slotSt(S.cb,S.cj);let r=null;flat(S.cs).forEach(e=>{if
 function prevIt(){const st=slotSt(S.cb,S.cj);let r=null;flat(S.cs).forEach(e=>{if(e.st<st&&isC(e.it))r=e.it});if(r)return r;
   for(let i=S.cs-1;i>=0;i--){const ev=flat(i).filter(e=>isC(e.it));if(ev.length)return ev[ev.length-1].it}return null}
 const focusIt=()=>cur()||prevIt();
-function mapOff(){const f=focusIt();return f?px(f).off:0}
+/* the map, palette and suggestions always stand on the key chosen at the top */
+function mapOff(){return 0}
 function seqInfo(){const ev=flat(S.cs).filter(e=>isC(e.it)),st=slotSt(S.cb,S.cj),c=cur();let fi=-1;ev.forEach((e,i)=>{if(c?e.st===st:e.st<st)fi=i});return{seq:ev.map(e=>e.it),fi}}
 
 /* suggestions in three tiers */
