@@ -258,7 +258,7 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
   </div>
   <div class="gridp" id="grid" hidden>
     <div class="gp" id="gp" role="grid" aria-label="한 줄 마디 수와 줄 수 고르기"></div>
-    <div class="gi"><b id="gSize">4 × 4</b><span id="gInfo"></span><span class="small">가로는 한 줄에 놓을 마디, 세로는 줄 수예요. 두 줄마다 섹션 하나로 나눠요. 칸을 누르면 지금 곡 대신 이 틀이 깔리고, 되돌리기로 살릴 수 있어요.</span></div>
+    <div class="gi"><b id="gSize">4 × 4</b><span id="gInfo"></span><span class="small">가로는 한 줄에 놓을 마디, 세로는 줄 수예요. 칸을 누르면 지금 곡 대신 이 틀이 깔리고, 되돌리기로 살릴 수 있어요.</span></div>
   </div>
   <div class="imp" id="imp" hidden>
     <div class="drop" id="drop"><span>악보 사진이나 스캔 이미지를 여기로 끌어 놓거나 붙여 넣으세요. 마디줄을 세어서 같은 줄·마디 수로 빈 틀을 만들어요.</span><button class="btn" id="imgPick">이미지 고르기</button><input type="file" id="imgIn" accept="image/*" hidden><img id="imgPrev" alt="불러온 악보" hidden></div>
@@ -275,11 +275,11 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
   <div class="tp">
     <button class="btn pri" id="play">▶ 재생</button>
     <label class="tog" for="loop"><input type="checkbox" id="loop" checked>반복</label>
-    <label class="bpm" for="scope">범위 <select id="scope"><option value="song">곡 전체</option><option value="sec">이 섹션</option></select></label>
+    <label class="bpm" for="scope" style="display:none">범위 <select id="scope"><option value="song">곡 전체</option><option value="sec">이 섹션</option></select></label>
     <label class="tog" for="met"><input type="checkbox" id="met">메트로놈</label>
     <label class="bpm" for="bpm">템포 <input type="range" id="bpm" min="50" max="180" step="2" value="84"><output id="bpmv">84</output></label>
     <button class="btn" id="undo">되돌리기</button>
-    <button class="btn" id="secClr">이 섹션 비우기</button>
+    <button class="btn" id="secClr">전부 비우기</button>
   </div>
   <p class="small">칸을 고르고 팔레트, 추천, 지도에서 코드를 누르면 그 칸에 들어가고 다음 칸으로 넘어가요. 재생은 고른 칸부터 시작해요. 단축키: 1–7 코드 넣기 · Space 재생 · ← → 칸 이동 · Delete 칸 비우기 · Ctrl+Z 되돌리기</p>
 </section>
@@ -427,7 +427,7 @@ try{const v=JSON.parse(localStorage.getItem('chordmap2')||'null');
   if(v&&Array.isArray(v.secs))S=Object.assign(S,v);
   else{const o=JSON.parse(localStorage.getItem('chordmap1')||'null');if(o&&Array.isArray(o.prog)){legacy=Array.isArray(o.secs)&&o.secs.length?o.secs:[{n:'벌스',prog:o.prog,mel:o.mel}];for(const k of ['key','mode','ts','sev','pat','bpm','loop','view','tier','hov','met','mOn','mIn','mOut','mCh','mRec','thru','synth'])if(k in o)S[k]=o[k]}}
 }catch(e){}
-S.ts=S.ts===3?3:4;if(!MODES[S.mode])S.mode='maj';S.cols=Math.min(8,Math.max(1,+S.cols||4));S.len=Math.min(64,Math.max(0,+S.len|0));for(const k of['t9','t11','t13'])S[k]=!!S[k];
+S.ts=S.ts===3?3:4;if(!MODES[S.mode])S.mode='maj';S.cols=Math.min(8,Math.max(1,+S.cols||4));S.len=Math.min(64,Math.max(0,+S.len|0));S.scope='song';for(const k of['t9','t11','t13'])S[k]=!!S[k];
 function slotBeats(n){const b=Math.floor(S.ts/n),r=S.ts-b*n;return Array.from({length:n},(_,i)=>b+(i<r?1:0))}
 /* pack a beat-length progression into bars of slots */
 function pack(items){const bars=[];let parts=[],fill=0;
@@ -441,7 +441,7 @@ function buildForm(fi,fill){const F=FORMS[fi]||FORMS[0],names=F[1].map(x=>x[0]);
     return{n,bars:fill?Array.from({length:nb},(_,i)=>[...pk[i%pk.length]]):blank(nb),lyr:[],org:[],same:li>=0?li:null}})}
 function normSec(s){
   if(!Array.isArray(s.bars))s.bars=[];
-  s.bars=s.bars.filter(Array.isArray).map(b=>{b=b.filter(isSlot).slice(0,S.ts);return b.length?b:['_']}).slice(0,32);
+  s.bars=s.bars.filter(Array.isArray).map(b=>{b=b.filter(isSlot).slice(0,S.ts);return b.length?b:['_']}).slice(0,128);
   if(!s.bars.length)s.bars=blank(4);
   s.n=String(s.n||'벌스').slice(0,14);
   s.lyr=Array.isArray(s.lyr)?s.lyr.map(x=>String(x||'').slice(0,60)):[];
@@ -452,6 +452,11 @@ if(legacy)S.secs=legacy.map(s=>({n:s.n||'벌스',bars:pack((s.prog||[]).filter(i
 if(!Array.isArray(S.secs)||!S.secs.length){const f=S.fillp;S.secs=buildForm(0,true);S.secs.forEach((s,i)=>{if(i&&!f&&s.same==null)s.bars=blank(s.bars.length)});S.cs=2;S.cb=0;S.cj=0}
 S.secs.forEach(normSec);
 S.secs.forEach((s,i)=>{if(s.same!=null&&!(s.same!==i&&S.secs[s.same]&&S.secs[s.same].same==null))s.same=null});
+/* the song is one continuous chart, no verse/chorus split */
+function oneSec(){if(S.secs.length<=1){if(S.secs[0])S.secs[0].same=null;return}const bars=[],lyr=[],org=[];
+  S.secs.forEach((s,si)=>{const o=OB(si);o.bars.forEach((b,i)=>{bars.push(clone(b));lyr.push(s.lyr[i]||'');org.push(o.org[i]||'')})});
+  S.secs=[{n:'곡',bars:bars.slice(0,128),lyr:lyr.slice(0,128),org:org.slice(0,128),same:null}];S.cs=0}
+oneSec();
 const hist=[];
 const own=si=>{const s=S.secs[si];return s&&s.same!=null&&S.secs[s.same]&&S.secs[s.same].same==null?s.same:si};
 const OB=si=>S.secs[own(si)];
@@ -639,7 +644,7 @@ function fillPreset(items){if(playing)return;snap();const o=OB(S.cs),pk=pack(ite
 /* sections */
 function uniq(name){const base=name.replace(/\s*\d+$/,'');if(!S.secs.some(s=>s.n===name))return name;for(let k=2;;k++){const n=base+' '+k;if(!S.secs.some(s=>s.n===n))return n}}
 function shiftLinks(from,by){S.secs.forEach(s=>{if(s.same!=null&&s.same>=from)s.same+=by})}
-function setBars(n){const o=OB(S.cs);n=Math.max(1,Math.min(32,n));if(n===o.bars.length||playing)return;snap();while(o.bars.length<n)o.bars.push(['_']);o.bars.length=n;render()}
+function setBars(n){const o=OB(S.cs);n=Math.max(1,Math.min(128,n));if(n===o.bars.length||playing)return;snap();while(o.bars.length<n)o.bars.push(['_']);o.bars.length=n;render()}
 function link(v){if(playing)return;snap();const s=S.secs[S.cs];
   if(v===''){if(s.same!=null){const o=OB(S.cs);s.bars=clone(o.bars);s.org=[...o.org];s.same=null}}else s.same=+v;render()}
 function moveSec(d){const i=S.cs,j=i+d,A=S.secs;if(j<0||j>=A.length||playing)return;snap();[A[i],A[j]]=[A[j],A[i]];A.forEach(s=>{if(s.same===i)s.same=j;else if(s.same===j)s.same=i});S.cs=j;render()}
@@ -875,14 +880,7 @@ let addName=SECN[0];
 function renderSheet(){
   const inl=playing?[]:sugList().slice(0,7),p=prevIt();let h='';
   S.secs.forEach((s,si)=>{const o=OB(si),oi=own(si),on=si===S.cs,nb=o.bars.length;let po=0;
-    h+=`<div class="sec" data-sec="${si}"><div class="sh">`;
-    if(on){const linked=S.secs.some(x=>x.same===si),opts=linked?'':S.secs.map((x,j)=>j!==si&&x.same==null?`<option value="${j}"${s.same===j?' selected':''}>${esc(x.n)}와 같은 코드</option>`:'').join(''),dis=playing?'disabled':'';
-      h+=`<span class="pn">${esc(s.n)}</span><input type="text" id="sname" value="${esc(s.n)}" maxlength="14" list="secl" aria-label="섹션 이름" ${dis}>`+
-        `<span class="cnt"><button class="sq" data-act="bm" aria-label="마디 줄이기" ${playing||nb<=1?'disabled':''}>−</button><b>${nb}</b>마디<button class="sq" data-act="bp" aria-label="마디 늘리기" ${playing||nb>=32?'disabled':''}>+</button></span>`+
-        `<select id="slink" aria-label="코드 공유" ${playing||linked?'disabled':''}><option value="">${linked?'다른 섹션이 이 코드를 같이 써요':'코드 따로 쓰기'}</option>${opts}</select>`+
-        `<button class="btn" data-act="up" ${si===0||playing?'disabled':''}>위로</button><button class="btn" data-act="dn" ${si===S.secs.length-1||playing?'disabled':''}>아래로</button><button class="btn" data-act="rep" ${S.secs.length>=24||playing?'disabled':''}>반복 추가</button><button class="btn" data-act="del" ${S.secs.length<2||playing?'disabled':''}>삭제</button>`;
-    }else h+=`<button class="sn" data-pick="${si}">${esc(s.n)}</button><small>${nb}마디${oi!==si?` · ${esc(S.secs[oi].n)}와 같은 코드`:''}</small>`;
-    h+='</div><div class="bars">';
+    h+=`<div class="sec" data-sec="${si}"><div class="bars">`;
     let run='_';
     o.bars.forEach((bar,b)=>{const cb=on&&b===S.cb,bb=slotBeats(bar.length);let mk='';
       /* held beats inside a bar are drawn as part of the chord before them */
@@ -898,7 +896,6 @@ function renderSheet(){
     if(on)h+=lenHtml();
     if(on&&inl.length)h+=`<div class="inl"><span>${p?esc(chord(p).name)+' 다음':'첫 코드'}</span>${inl.map(x=>{const n=chord(x.it);return`<button data-it="${esc(x.it)}" style="--c:${col(n.f)}" title="${esc(x.fe)}">${esc(n.name)}</button>`}).join('')}</div>`;
     h+='</div>'});
-  h+=`<div class="addsec"><label class="bpm" for="addN">새 섹션 <select id="addN">${SECN.map(n=>`<option${n===addName?' selected':''}>${n}</option>`).join('')}</select></label><button class="btn" id="addS" ${S.secs.length>=24||playing?'disabled':''}>고른 섹션 뒤에 추가</button></div>`;
   $('sheet').innerHTML=h;
 }
 function renderEd(){
@@ -1000,19 +997,14 @@ function panel(id){[['grid','gridT'],['imp','impT']].forEach(([p,b])=>{const ope
 $('impT').addEventListener('click',()=>{panel('imp');if(!$('imp').hidden)$('impTx').focus()});
 $('impGo').addEventListener('click',()=>importChart($('impTx').value));
 
-/* basic frame: rows of bars, two rows to a section */
-const GRIDN=['벌스 1','벌스 2','코러스','브리지','코러스 2','아웃트로','코러스 3','태그'];
-function frameFrom(rows){const secs=[];
-  for(let i=0;i<rows.length;i+=2){const nb=Math.min(32,rows[i]+(rows[i+1]||0)),n=GRIDN[secs.length]||'섹션 '+(secs.length+1);
-    secs.push({n,bars:blank(nb),lyr:[],org:[],same:null})}
-  return secs}
+/* basic frame: one continuous chart of rows × bars */
+function frameFrom(rows){const nb=Math.min(128,rows.reduce((a,b)=>a+b,0));return[{n:'곡',bars:blank(nb),lyr:[],org:[],same:null}]}
 function applyFrame(rows,cols){if(playing||!rows.length)return;snap();S.cols=cols;S.palOff=false;S.secs=frameFrom(rows);S.cs=0;S.cb=0;S.cj=0;render();$('sheet').scrollIntoView({block:'start',behavior:'smooth'})}
 let gHov=null;
 function renderGrid(){const [c,r]=gHov||[S.cols,Math.max(1,Math.ceil(S.secs.reduce((a,s)=>a+s.bars.length,0)/S.cols))];
   if(!$('gp').children.length)$('gp').innerHTML=Array.from({length:64},(_,i)=>`<button data-c="${i%8+1}" data-r="${Math.floor(i/8)+1}" aria-label="한 줄 ${i%8+1}마디, ${Math.floor(i/8)+1}줄"></button>`).join('');
-  for(const b of $('gp').children){const x=+b.dataset.c,y=+b.dataset.r;b.classList.toggle('on',x<=c&&y<=r);b.classList.toggle('sb',x<=c&&y%2===0&&y<r)}
-  const names=frameFrom(Array(r).fill(c)).map(s=>`${s.n} ${s.bars.length}`);
-  $('gSize').textContent=`${c} × ${r}`;$('gInfo').textContent=`${c*r}마디 · ${names.join(', ')}`}
+  for(const b of $('gp').children){const x=+b.dataset.c,y=+b.dataset.r;b.classList.toggle('on',x<=c&&y<=r);b.classList.remove('sb')}
+  $('gSize').textContent=`${c} × ${r}`;$('gInfo').textContent=`${c*r}마디 · 한 줄에 ${c}마디씩 ${r}줄`}
 $('gridT').addEventListener('click',()=>{panel('grid');gHov=null;renderGrid()});
 $('gp').addEventListener('pointerover',e=>{const b=e.target.closest('[data-c]');if(b){gHov=[+b.dataset.c,+b.dataset.r];renderGrid()}});
 $('gp').addEventListener('pointerleave',()=>{gHov=null;renderGrid()});
@@ -1217,11 +1209,11 @@ function importChart(txt){
   else if($('impKey').checked&&pl.length){const r=detectKey(pl);S.key=r.k;S.mode=r.mode}
   let bars=0,miss=0;
   S.secs=P.secs.slice(0,24).map(s=>{const lyr=[],org=[];
-    const bs=s.bars.slice(0,32).map((b,i)=>{lyr[i]=(b.lyr||'').slice(0,60);org[i]=b.org||'';bars++;
+    const bs=s.bars.slice(0,128).map((b,i)=>{lyr[i]=(b.lyr||'').slice(0,60);org[i]=b.org||'';bars++;
       const sl=b.slots.slice(0,S.ts).map(x=>{if(x==='%')return'%';if(RESTW.test(x))return'R';const pc=pname(x),it=pc&&toItem(pc);if(!it)miss++;return it||'_='+String(x).replace(/=/g,'')});
       return sl.length?sl:['_']});
     return{n:s.n,bars:bs,lyr,org,same:null}});
-  S.secs.forEach(normSec);S.cs=0;S.cb=0;S.cj=0;
+  S.secs.forEach(normSec);oneSec();S.cs=0;S.cb=0;S.cj=0;
   /* a chart that came with its chords needs no chord table on top */
   S.palOff=S.secs.some(s=>s.bars.some(b=>b.some(isC)));syncCtl();render();
   msg(`섹션 ${S.secs.length}개, ${bars}마디를 불러왔어요. 키는 ${kl(S.key)}로 잡았어요.${miss?` 지도에 없는 코드 ${miss}개는 이름만 회색으로 남겼어요.`:''}`);
