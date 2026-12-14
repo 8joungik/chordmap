@@ -102,7 +102,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .slots{display:flex;gap:2px}
 .sl{flex:1 1 0;min-width:0;height:34px;border:0;border-radius:6px;background:none;cursor:pointer;padding:0 5px;text-align:left;font:600 16px Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 -3px color-mix(in srgb,var(--c) 75%,transparent)}
 .sl:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
-.sl.hold,.sl.emp,.sl.unk{box-shadow:none;color:var(--mute);font-weight:500}
+.sl.hold,.sl.emp,.sl.unk,.sl.rest{box-shadow:none;color:var(--mute);font-weight:500}
+.sl.rest{font-family:"IBM Plex Sans KR",sans-serif;font-size:14px}
 .sl.opt{color:var(--opt)}
 .sl.on{background:var(--ink);color:var(--bg);box-shadow:none}
 .bo{font:500 12px/1.3 Outfit,"IBM Plex Sans KR",sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:5px}
@@ -258,7 +259,7 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
     <div class="drop" id="drop"><span>악보 사진이나 스캔 이미지를 여기로 끌어 놓거나 붙여 넣으세요. 마디줄을 세어서 같은 줄·마디 수로 빈 틀을 만들어요.</span><button class="btn" id="imgPick">이미지 고르기</button><input type="file" id="imgIn" accept="image/*" hidden><img id="imgPrev" alt="불러온 악보" hidden></div>
     <textarea id="impTx" rows="9" spellcheck="false" aria-label="코드 악보 텍스트" placeholder="[벌스 1]&#10;| C | Am7 | F G | C |&#10;| 첫 마디 가사 | 둘째 마디 | 셋째 | 넷째 |&#10;[코러스]&#10;| F | G | Em7 A7 | Dm7 G7 |"></textarea>
     <div class="tp"><button class="btn pri" id="impGo">곡으로 불러오기</button><label class="tog" for="impKey"><input type="checkbox" id="impKey" checked>키 자동으로 찾기</label><span class="small" id="impMsg" style="margin:0"></span></div>
-    <p class="small">마디는 | 로 나누고, 섹션 이름은 [벌스 1]처럼 대괄호로 적어요. 코드 줄 바로 아래에 | 로 나눈 글 줄이 있으면 가사로 들어가요. 첫 칸이 "원래 코드", "가사"인 표 줄과 ChordPro 형식도 읽어요. 한 마디에 코드가 둘이면 C G 또는 C - G, 박을 나눌 때는 C / G / 처럼 적어요. (G7)처럼 괄호로 감싼 코드는 생략 가능으로 표시돼요. 지금 곡은 지워지지만 되돌리기로 살릴 수 있어요.</p>
+    <p class="small">마디는 | 로 나누고, 섹션 이름은 [벌스 1]처럼 대괄호로 적어요. 코드 줄 바로 아래에 | 로 나눈 글 줄이 있으면 가사로 들어가요. 첫 칸이 "원래 코드", "가사"인 표 줄과 ChordPro 형식도 읽어요. 한 마디에 코드가 둘이면 C G 또는 C - G, 박을 나눌 때는 C / G / 처럼 적어요. (G7)처럼 괄호로 감싼 코드는 생략 가능으로 표시돼요. 쉬는 마디는 N.C. 또는 쉼, 도돌이는 |: 와 :|, 1·2번 끝은 마디 앞에 1. 2. 를 적어요. 2번 끝은 그 줄 끝까지로 읽고, 가사 줄을 두 줄 적으면 둘째 줄이 2절이 돼요. C2, C/D처럼 적은 이름은 그대로 보여 줘요. 지금 곡은 지워지지만 되돌리기로 살릴 수 있어요.</p>
   </div>
   <div class="stick">
     <div class="arr" id="arr" aria-label="곡 구성"></div>
@@ -304,7 +305,7 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
     <div id="edName"></div>
     <div id="edWhere"></div>
     <div class="row"><span>마디 나누기</span><div class="seg sm" id="split" role="group" aria-label="마디 나누기"></div></div>
-    <div class="row"><span>이 칸</span><button class="btn" id="hold">앞 코드 유지</button><button class="btn" id="clrSlot">비우기</button><label class="tog" for="opt"><input type="checkbox" id="opt">생략 가능</label></div>
+    <div class="row"><span>이 칸</span><button class="btn" id="hold">앞 코드 유지</button><button class="btn" id="restSlot">쉼</button><button class="btn" id="clrSlot">비우기</button><label class="tog" for="opt"><input type="checkbox" id="opt">생략 가능</label></div>
     <div class="row"><span>색채</span><div class="seg sm" id="ext" role="group" aria-label="색채"></div></div>
     <div class="row"><span>베이스</span><div class="seg sm" id="inv" role="group" aria-label="전위"></div></div>
     <div class="row"><span>가사</span><input type="text" id="lyr" maxlength="60" aria-label="이 마디 가사" placeholder="이 마디에 들어갈 가사"></div>
@@ -407,11 +408,12 @@ const EXTL={'3':'','7':'7','9':'9',sus4:'sus4',sus2:'sus2',add9:'add9','6':'6'};
 const $=id=>document.getElementById(id);
 const md=n=>((n%12)+12)%12;
 /* slot grammar: ID[@keyOffset][~colour][^inversion][*beats][!optional][=shown name]; '_' empty, '%' hold */
-function px(it){const m=String(it).match(/^([^@~^*!=]+)(?:@(\d+))?(?:~([^~^*!=]+))?(?:\^(\d))?(?:\*(\d+))?(!)?(?:=([\s\S]*))?$/)||[];return{id:m[1]||'',off:md(+m[2]||0),ext:m[3]||'',inv:+m[4]||0,dur:+m[5]||0,opt:!!m[6],raw:m[7]||''}}
-function bx(o){return o.id+(o.off?'@'+o.off:'')+(o.ext?'~'+o.ext:'')+(o.inv?'^'+o.inv:'')+(o.dur?'*'+o.dur:'')+(o.opt?'!':'')+(o.raw?'='+o.raw:'')}
+function px(it){const m=String(it).match(/^([^@~^&*!=]+)(?:@(\d+))?(?:~([^~^&*!=]+))?(?:\^(\d))?(?:&(\d+))?(?:\*(\d+))?(!)?(?:=([\s\S]*))?$/)||[];return{id:m[1]||'',off:md(+m[2]||0),ext:m[3]||'',inv:+m[4]||0,sl:md(+m[5]||0),dur:+m[6]||0,opt:!!m[7],raw:m[8]||''}}
+function bx(o){return o.id+(o.off?'@'+o.off:'')+(o.ext?'~'+o.ext:'')+(o.inv?'^'+o.inv:'')+(o.sl?'&'+o.sl:'')+(o.dur?'*'+o.dur:'')+(o.opt?'!':'')+(o.raw?'='+o.raw:'')}
 const parse=it=>{const o=px(it);return[o.id,o.off]};
 const isC=it=>!!it&&ALL.includes(px(it).id);
-const isSlot=it=>typeof it==='string'&&(isC(it)||/^[_%]/.test(it));
+const isSlot=it=>typeof it==='string'&&(isC(it)||/^[_%]/.test(it)||it==='R');
+const isRest=it=>it==='R';
 const blank=n=>Array.from({length:n},()=>['_']);
 const clone=x=>JSON.parse(JSON.stringify(x));
 
@@ -481,9 +483,9 @@ function chord(it,so){
       const clean={M:{'9':'maj9','913':'maj13'},m:{'9':'m9','911':'m11'},D:{'9':'9','913':'13'}}[q];
       suf=clean&&clean[k]?clean[k]:Qd[3]+'('+[t9&&'9',t11&&'11',t13&&'13'].filter(Boolean).join(',')+')'}
     else if(!seven&&t9){ivs=[...tri,14];suf=(q==='m'?'m':'')+'add9'}}
-  const tones=ivs.filter(i=>i<12),inv=so===undefined?Math.min(o.inv,tones.length-1):0,bass=md(root+tones[inv]);
-  const name=so===undefined&&o.raw?o.raw:nn(root)+suf+(inv?'/'+nn(bass):'');
-  return{it,id,off,k,root,bass,f,q,ivs,inv,ext:e,opt:o.opt,name,nn,pcs:ivs.map(i=>md(root+i)),deg:sec?'→ '+L(id.slice(2)):L(id),lab:L(id)+(e?EXTL[e]:'')+(inv?` ${inv}전위`:'')};
+  const tones=ivs.filter(i=>i<12),sl=so===undefined?o.sl:0,inv=so===undefined&&!sl?Math.min(o.inv,tones.length-1):0,bass=sl?md(root+sl):md(root+tones[inv]);
+  const name=so===undefined&&o.raw?o.raw:nn(root)+suf+(inv||sl?'/'+nn(bass):'');
+  return{it,id,off,k,root,bass,f,q,ivs,inv,ext:e,opt:o.opt,name,nn,pcs:ivs.map(i=>md(root+i)),deg:sec?'→ '+L(id.slice(2)):L(id),lab:L(id)+(e?EXTL[e]:'')+(inv?` ${inv}전위`:'')+(sl?` / ${RN[md(bass-k-TD())]} 베이스`:''),sl};
 }
 const itm=(id,off)=>off?id+'@'+off:id;
 const col=f=>`var(--${f})`;
@@ -776,6 +778,7 @@ function vlSvg(p,c){
 }
 function whyHtml(){
   const it=cur(),pi=prevIt();
+  if(!it&&isRest(slotIt()))return'<p class="empty">쉬는 칸이에요. 반주가 멈추고 멜로디나 가사만 이어지는 자리예요. 코드를 고르면 바로 채워져요.</p>';
   if(!it)return`<p class="empty">${pi?`빈 칸이에요. ${esc(chord(pi).name)} 다음에 올 코드를 추천이나 지도에서 골라 보세요.`:'코드를 고르면 왜 어울리는지 알려드려요.'}</p>`;
   const c=chord(it),p=pi?chord(pi):null,pop=popOf(pi,it),ten={t:1,s:2,b:3,d:4,x:5}[c.f];
   const bar=(n,v)=>`<div class="meter"><span>${n}</span><i>${'<b></b>'.repeat(v)}${'<u></u>'.repeat(5-v)}</i></div>`;
@@ -785,6 +788,8 @@ function whyHtml(){
     if(p.off===c.off){const lk=vlink(p,c),keep=lk.filter(([x,z])=>x===z),mv=lk.filter(([x,z])=>x!==z&&Math.abs(z-x)<=2);
       h+=`<li>${keep.length?`공통음 ${keep.map(([x])=>p.nn(x%12)).join(', ')}은 그대로 남고`:'공통음은 없고'}${mv.length?`, ${mv.map(([x,z])=>`${p.nn(x%12)}는 ${MV(z-x)} ${c.nn(z%12)}`).join(', ')}로 움직여요.`:' 나머지 음이 도약해요.'}</li>`}}
   else h+='<li>곡의 첫 코드예요. 여기서 곡의 첫인상이 정해져요.</li>';
+  if(c.sl){const dg=md(c.bass-c.k-TD());
+    h+=`<li>${esc(c.name)}는 ${esc(c.nn(c.root))} 코드를 코드 밖의 음 ${esc(c.nn(c.bass))} 위에 얹은 슬래시 코드예요.${dg===7&&c.f==='s'?` 베이스가 V 자리라서 ${esc(c.nn(c.bass))}11(sus)처럼 들리는 부드러운 도미넌트예요. 7 코드보다 덜 날카롭게 I로 돌아가서 워십·발라드에서 많이 써요.`:dg===0?' 으뜸음을 베이스로 깔아 두고 위만 움직이는 페달 포인트예요.':' 베이스가 따로 움직이며 다음 코드로 이어 줘요.'}</li>`}
   if(c.opt)h+='<li>빼도 진행이 이어지는 꾸밈 코드로 표시했어요. 악보에서 빨간색으로 보이고, 글로 내보낼 때는 괄호로 감싸요.</li>';
   h+='</ul>';
   if(p&&p.off===c.off)h+=vlSvg(p,c);
@@ -812,7 +817,7 @@ function ideas(){
   (SUB[id]||[]).forEach(([x,d])=>out.push([`${chord(I(x)).name}로 바꾸기`,d,set(I(x))]));
   return out;
 }
-function slotsTxt(o,b,paren){const bar=o.bars[b],parts=bar.map(it=>{const x=px(it);if(x.id==='%')return bar.length>1?'/':'%';if(x.id==='_')return x.raw||(bar.length>1?'/':'');const n=chord(it).name;return paren&&x.opt?'('+n+')':n});
+function slotsTxt(o,b,paren){const bar=o.bars[b],parts=bar.map(it=>{const x=px(it);if(isRest(it))return'N.C.';if(x.id==='%')return bar.length>1?'/':'%';if(x.id==='_')return x.raw||(bar.length>1?'/':'');const n=chord(it).name;return paren&&x.opt?'('+n+')':n});
   return parts.filter(Boolean).join(parts.includes('/')?' ':' - ')}
 function doIdea(k){const d=ideas()[k];if(!d||playing)return;snap();const o=OB(S.cs),before=o.bars.map((_,b)=>slotsTxt(o,b));d[2]();
   o.bars.forEach((_,b)=>{const now=slotsTxt(o,b);if(now!==before[b]&&before[b]&&!o.org[b])o.org[b]=before[b]});audition(o.bars[S.cb]);render()}
@@ -841,11 +846,11 @@ function renderSheet(){
         `<button class="btn" data-act="up" ${si===0||playing?'disabled':''}>위로</button><button class="btn" data-act="dn" ${si===S.secs.length-1||playing?'disabled':''}>아래로</button><button class="btn" data-act="rep" ${S.secs.length>=24||playing?'disabled':''}>반복 추가</button><button class="btn" data-act="del" ${S.secs.length<2||playing?'disabled':''}>삭제</button>`;
     }else h+=`<button class="sn" data-pick="${si}">${esc(s.n)}</button><small>${nb}마디${oi!==si?` · ${esc(S.secs[oi].n)}와 같은 코드`:''}</small>`;
     h+='</div><div class="bars">';
-    o.bars.forEach((bar,b)=>{const cb=on&&b===S.cb;let mk='';
+    o.bars.forEach((bar,b)=>{const cb=on&&b===S.cb,bb=slotBeats(bar.length);let mk='';
       const sl=bar.map((it,j)=>{const x=px(it),c=isC(it)?chord(it):null;if(c){if(c.off!==po&&!mk)mk=c.off?`${kname(c.k)} 장조로`:'원래 키로';po=c.off}
-        const t=c?c.name:x.id==='%'?(bar.length>1?'/':'%'):(x.raw||'·');
-        const cls=['sl',cb&&j===S.cj&&'on',x.id==='%'&&'hold',x.id==='_'&&(x.raw?'unk':'emp'),c&&x.opt&&'opt'].filter(Boolean).join(' ');
-        return`<button class="${cls}" data-s="${si}" data-b="${b}" data-j="${j}" style="--c:${c?col(c.f):'transparent'}" aria-label="${esc(s.n)} ${b+1}번째 마디${bar.length>1?` ${j+1}번째 칸`:''}: ${esc(c?c.name:x.id==='%'?'앞 코드 유지':'빈 칸')}">${esc(t)}</button>`}).join('');
+        const t=c?c.name:isRest(it)?'쉼':x.id==='%'?(bar.length>1?'/':'%'):(x.raw||'·');
+        const cls=['sl',cb&&j===S.cj&&'on',x.id==='%'&&'hold',isRest(it)&&'rest',x.id==='_'&&(x.raw?'unk':'emp'),c&&x.opt&&'opt'].filter(Boolean).join(' ');
+        return`<button class="${cls}" data-s="${si}" data-b="${b}" data-j="${j}" style="--c:${c?col(c.f):'transparent'};flex-grow:${bb[j]}" aria-label="${esc(s.n)} ${b+1}번째 마디${bar.length>1?` ${j+1}번째 칸`:''}: ${esc(c?c.name:isRest(it)?'쉼':x.id==='%'?'앞 코드 유지':'빈 칸')}">${esc(t)}</button>`}).join('');
       const org=o.org[b],bo=[mk,org?'원래 '+org:''].filter(Boolean).join(' · ');
       h+=`<div class="bar${cb?' cur':''}${b===nb-1?' fin':''}"><div class="slots">${sl}</div>${bo?`<div class="bo">${esc(bo)}</div>`:''}<div class="bl">${esc(s.lyr[b]||'')}</div></div>`});
     h+='</div>';
@@ -859,7 +864,7 @@ function renderEd(){
   $('edName').textContent=c?c.name:sx==='%'?'앞 코드 유지':'빈 칸';
   $('edWhere').textContent=`${S.secs[S.cs].n} · ${S.cb+1}번째 마디${bar.length>1?` · ${S.cj+1}번째 칸`:''}`;
   $('split').innerHTML=[1,2,3,4].filter(n=>n<=S.ts).map(n=>`<button data-v="${n}" aria-pressed="${bar.length===n}" ${playing?'disabled':''}>${n}칸</button>`).join('');
-  $('hold').disabled=playing||sx==='%'||(S.cb===0&&S.cj===0);$('clrSlot').disabled=playing||sx==='_';
+  $('hold').disabled=playing||sx==='%'||(S.cb===0&&S.cj===0);$('clrSlot').disabled=playing||sx==='_';$('restSlot').disabled=playing||sx==='R';
   $('opt').checked=!!o.opt;$('opt').disabled=dis;
   $('ext').innerHTML=EXT.map(([v,n])=>`<button data-v="${v}" aria-pressed="${!!c&&o.ext===v}" ${dis?'disabled':''}>${n}</button>`).join('');
   const tn=c?c.ivs.filter(i=>i<12).length:3;
@@ -871,7 +876,7 @@ function renderEd(){
 }
 const ascii=s=>s.replace(/♯/g,'#').replace(/♭/g,'b');
 function cpSec(si){const o=OB(si),s=S.secs[si],rows=[];let row=[];
-  o.bars.forEach((bar,b)=>{let t=bar.map(it=>{const x=px(it);if(x.id==='%')return bar.length>1?'/':'%';if(x.id==='_')return x.raw?'['+ascii(x.raw)+']':(bar.length>1?'/':'');const n=ascii(chord(it).name);return'['+(x.opt?'('+n+')':n)+']'}).filter(Boolean).join(' ');
+  o.bars.forEach((bar,b)=>{let t=bar.map(it=>{const x=px(it);if(isRest(it))return'[N.C.]';if(x.id==='%')return bar.length>1?'/':'%';if(x.id==='_')return x.raw?'['+ascii(x.raw)+']':(bar.length>1?'/':'');const n=ascii(chord(it).name);return'['+(x.opt?'('+n+')':n)+']'}).filter(Boolean).join(' ');
     const ly=s.lyr[b];if(ly)t+=(t?' ':'')+ly.replace(/[|[\]]/g,' ');row.push(t||' ');if(row.length===4){rows.push('| '+row.join(' | ')+' |');row=[]}});
   if(row.length)rows.push('| '+row.join(' | ')+' |');return rows.join('\n')}
 const keyTxt=()=>ascii(tname(S.key))+(MODES[S.mode]||MODES.maj)[2];
@@ -941,9 +946,10 @@ $('secClr').addEventListener('click',()=>{if(playing)return;snap();const o=OB(S.
 $('split').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setSplit(+b.dataset.v)});
 $('hold').addEventListener('click',()=>setSlot('%'));
 $('clrSlot').addEventListener('click',()=>setSlot('_'));
+$('restSlot').addEventListener('click',()=>setSlot('R'));
 $('opt').addEventListener('change',e=>modSlot(o=>{o.opt=e.target.checked},true));
 $('ext').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)modSlot(o=>{o.ext=b.dataset.v})});
-$('inv').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)modSlot(o=>{o.inv=+b.dataset.v})});
+$('inv').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)modSlot(o=>{o.inv=+b.dataset.v;o.sl=0})});
 $('lyr').addEventListener('input',e=>{S.secs[S.cs].lyr[S.cb]=e.target.value.slice(0,60);renderSheet();save()});
 $('ideas').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)doIdea(+b.dataset.k)});
 $('secl').innerHTML=SECN.map(n=>`<option value="${n}">`).join('');
@@ -1067,7 +1073,7 @@ function pname(s){
   if(has(/dim7|°7|o7/))cls='o';else if(has(/ø|m7b5|m7♭5|mi7b5|-7b5/))cls='h';else if(has(/^(dim|°|o)/))cls='h3';
   else if(has(/^(aug|\+)/)||has(/^7?(#5|♯5|\+5)/))cls='A';else if(has(/^(m(?!a)|-)/))cls='m';else cls='M';
   const maj7=has(/maj7|maj9|maj13|M7|M9|Δ/),seventh=maj7||has(/7|9|11|13/);
-  let ext=has(/sus2/)?'sus2':has(/sus/)?'sus4':has(/add9|add2/)?'add9':has(/(^|[^1])6/)?'6':has(/9|11|13/)?'9':seventh?'7':'3';
+  let ext=has(/sus2/)?'sus2':has(/sus/)?'sus4':has(/add9|add2|^m?2$/)?'add9':has(/(^|[^1])6/)?'6':has(/9|11|13/)?'9':seventh?'7':'3';
   let qs;if(cls==='o'){qs=['o','h'];ext=''}else if(cls==='h'||cls==='h3'){qs=['h'];if(cls==='h3')ext='3'}else if(cls==='A'){qs=['A'];ext=''}else if(cls==='m')qs=['m'];else qs=maj7?['M']:seventh?['D']:['M','D'];
   return{root:md(NOTE[m[1]]+acc(m[2])),bass:m[4]?md(NOTE[m[4]]+acc(m[5])):null,qs,ext,opt,txt:s};
 }
@@ -1077,7 +1083,7 @@ function toItem(pc){
     const sec=id.startsWith('V/'),deg=sec?md(DEG[id.slice(2)][0]+7):DEG[id][0],q=sec?'D':DEG[id][1];
     if(md(S.key+off+deg)!==pc.root||!pc.qs.includes(q))continue;
     const o={id,off,ext:q==='o'||q==='A'?'':pc.ext,inv:0,dur:0,opt:pc.opt,raw:''};
-    if(pc.bass!=null){const c=chord(bx(o)),k=c.ivs.filter(i=>i<12).map(i=>md(c.root+i)).indexOf(pc.bass);if(k>0)o.inv=k}
+    if(pc.bass!=null){const c=chord(bx(o)),k=c.ivs.filter(i=>i<12).map(i=>md(c.root+i)).indexOf(pc.bass);if(k>0)o.inv=k;else if(k<0)o.sl=md(pc.bass-c.root)}
     if(nrm(chord(bx(o)).name)!==nrm(pc.txt))o.raw=pc.txt.replace(/=/g,'');
     return bx(o)}
   return null}
@@ -1091,7 +1097,8 @@ const HW=[['pre-chorus','프리코러스'],['prechorus','프리코러스'],['pre
 function hdrName(l){const s=l.replace(/[[\]{}#*:]/g,'').trim();if(!s||s.length>24)return null;const lo=s.toLowerCase();
   for(const [w,k] of HW)if(lo.startsWith(w)){const rest=s.slice(w.length).trim();if(rest&&!/^[\d\s.'’()x×-]*$/i.test(rest))return null;const num=rest.replace(/[^\d]/g,'');return num?k+' '+num:k}
   return null}
-const isTok=t=>t==='/'||t==='%'||!!pname(t);
+const RESTW=/^(n\.?c\.?|쉼|rest|𝄽|𝄻)$/i;
+const isTok=t=>t==='/'||t==='%'||RESTW.test(t)||!!pname(t);
 function cellParse(cell){
   cell=cell.replace(/\*\*/g,'').trim();if(!cell)return{slots:[],lyr:''};
   if(/\[[^\]]+\]/.test(cell)){const ch=[];const c2=cell.replace(/(^|\s)([/%])(?=\s|$)/g,'$1[%]');const lyr=c2.replace(/\[([^\]]+)\]/g,(_,x)=>{ch.push(x.trim());return' '}).replace(/\s+/g,' ').trim();return{slots:ch,lyr}}
@@ -1114,14 +1121,22 @@ function parseChart(txt){
     if(/^\|?\s*:?-{3,}/.test(l))continue;
     const h=hdrName(l);if(h&&!l.includes('|')){open(h);continue}
     if(l.includes('|')){
-      const cells=l.split('|').map(x=>x.trim());if(cells[0]==='')cells.shift();if(cells.length&&cells[cells.length-1]==='')cells.pop();
+      const cells=l.replace(/\|\|/g,'|').split('|').map(x=>x.trim());if(cells[0]==='')cells.shift();if(cells.length&&cells[cells.length-1]==='')cells.pop();
       if(cells.every(c=>/^:?-{3,}:?$/.test(c)))continue;
       let lab='';if(cells.length&&/^(편곡\s*코드|코드|chords?|원래\s*코드|원\s*코드|original|가사|lyrics?)$/i.test(cells[0].replace(/\*\*/g,'').trim()))lab=cells.shift();
       if(/원래|원\s*코드|original/i.test(lab)){if(last)cells.forEach((c,i)=>{const v=c.replace(/\*\*/g,'').trim();if(last[i]&&v&&v!=='-')last[i].org=v});continue}
-      if(/가사|lyric/i.test(lab)){if(last)cells.forEach((c,i)=>{if(last[i])last[i].lyr=c==='-'?'':c});continue}
-      const ps=cells.map(cellParse);
-      if(ps.length&&ps.every(Boolean)&&ps.some(p=>p.slots.length)){need();last=ps.map(p=>({slots:p.slots,lyr:p.lyr||'',org:''}));cur.bars.push(...last);continue}
-      if(last)cells.forEach((c,i)=>{if(last[i]&&!last[i].lyr)last[i].lyr=c});
+      /* a second lyric row under the same chords is the second verse of a repeat */
+      const lyrRow=(vals)=>{if(!last)return;const k=last.some(b=>b.lyr)?'lyr2':'lyr';vals.forEach((c,i)=>{if(last[i]&&!last[i][k])last[i][k]=c==='-'?'':c})};
+      if(/가사|lyric/i.test(lab)){lyrRow(cells);continue}
+      /* repeat marks |: :| and endings 1. 2. in front of a bar */
+      const mk=cells.map(c=>{let x=c.replace(/\*\*/g,'').trim(),rs=false,re=false,en=0;
+        if(x.startsWith(':')){rs=true;x=x.slice(1).trim()}if(x.endsWith(':')){re=true;x=x.slice(0,-1).trim()}
+        const m=x.match(/^\[?([1-3])[.)]\]?(\s+|$)/);if(m){en=+m[1];x=x.slice(m[0].length)}return{x,rs,re,en}});
+      const ps=mk.map(m=>cellParse(m.x));
+      if(ps.length&&ps.every(Boolean)&&ps.some(p=>p.slots.length)){need();let en=0;
+        last=ps.map((p,i)=>{const m=mk[i];if(m.en)en=m.en;else if(m.rs)en=0;const b={slots:p.slots,lyr:p.lyr||'',org:'',rs:m.rs,re:m.re,en};if(m.re)en=0;return b});
+        cur.bars.push(...last);continue}
+      lyrRow(cells);
       continue}
     if(/\[[A-G][^\]]*\]/.test(l)){need();const bars=[];l.split(/(\[[^\]]+\])/).filter(Boolean).forEach(p=>{const m=p.match(/^\[([^\]]+)\]$/);if(m)bars.push({slots:[m[1].trim()],lyr:'',org:''});else if(bars.length)bars[bars.length-1].lyr+=p});
       bars.forEach(b=>b.lyr=b.lyr.trim());last=bars;cur.bars.push(...bars);continue}
@@ -1130,8 +1145,29 @@ function parseChart(txt){
     if(toks.length&&toks.every(isTok)){need();last=toks.map(t=>({slots:[t==='/'?'%':t],lyr:'',org:''}));cur.bars.push(...last);continue}
     if(last&&last[0])last[0].lyr=last[0].lyr?last[0].lyr+' '+l:l;
   }
-  return{secs:secs.filter(s=>s.bars.length),meta};
+  /* unfold repeats; a repeat that is the whole section becomes two sections (verse 1, verse 2) */
+  const out=[];
+  secs.filter(s=>s.bars.length).forEach(s=>{const u=unfold(s.bars);
+    if(u.length===1){out.push({n:s.n,bars:u[0]});return}
+    const m=s.n.match(/^(.*?)\s*(\d+)$/),base=m?m[1]:s.n,n0=m?+m[2]:1;
+    u.forEach((bars,i)=>out.push({n:(base+' '+(n0+i)).slice(0,14),bars}))});
+  return{secs:out,meta};
 }
+function unfold(bars){
+  const cp=(b,two)=>({slots:b.slots,org:b.org,lyr:two?(b.lyr2||b.lyr):b.lyr});
+  if(!bars.some(b=>b.re))return[bars.map(b=>cp(b))];
+  const out=[];let i=0,parts=null;
+  while(i<bars.length){
+    let e=-1;for(let k=i;k<bars.length;k++)if(bars[k].re){e=k;break}
+    if(e<0){out.push(...bars.slice(i).map(b=>cp(b)));break}
+    let s=i;for(let k=e;k>=i;k--)if(bars[k].rs){s=k;break}
+    out.push(...bars.slice(i,s).map(b=>cp(b)));
+    const r=bars.slice(s,e+1),e1=r.findIndex(b=>b.en===1),body=e1<0?r:r.slice(0,e1),end1=e1<0?[]:r.slice(e1);
+    let k=e+1;const end2=[];while(k<bars.length&&bars[k].en>=2){end2.push(bars[k]);k++}
+    const p1=[...body,...end1].map(b=>cp(b)),p2=[...body.map(b=>cp(b,true)),...end2.map(b=>cp(b))];
+    if(s===0&&!out.length&&k>=bars.length&&!parts){parts=[p1,p2];break}
+    out.push(...p1,...p2);i=k}
+  return parts||[out]}
 function importChart(txt){
   const msg=s=>{$('impMsg').textContent=s};if(playing)return;
   const P=parseChart(txt);if(!P.secs.length){msg('코드를 찾지 못했어요. 마디를 | 로 나눠 적었는지 확인해 주세요.');return}
@@ -1145,7 +1181,7 @@ function importChart(txt){
   let bars=0,miss=0;
   S.secs=P.secs.slice(0,24).map(s=>{const lyr=[],org=[];
     const bs=s.bars.slice(0,32).map((b,i)=>{lyr[i]=(b.lyr||'').slice(0,60);org[i]=b.org||'';bars++;
-      const sl=b.slots.slice(0,S.ts).map(x=>{if(x==='%')return'%';const pc=pname(x),it=pc&&toItem(pc);if(!it)miss++;return it||'_='+String(x).replace(/=/g,'')});
+      const sl=b.slots.slice(0,S.ts).map(x=>{if(x==='%')return'%';if(RESTW.test(x))return'R';const pc=pname(x),it=pc&&toItem(pc);if(!it)miss++;return it||'_='+String(x).replace(/=/g,'')});
       return sl.length?sl:['_']});
     return{n:s.n,bars:bs,lyr,org,same:null}});
   S.secs.forEach(normSec);S.cs=0;S.cb=0;S.cj=0;syncCtl();render();
