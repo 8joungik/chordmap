@@ -266,7 +266,6 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
     <p class="small">마디는 | 로 나누고, 섹션 이름은 [벌스 1]처럼 대괄호로 적어요. 코드 줄 바로 아래에 | 로 나눈 글 줄이 있으면 가사로 들어가요. 첫 칸이 "원래 코드", "가사"인 표 줄과 ChordPro 형식도 읽어요. 한 마디에 코드가 둘이면 C G 또는 C - G, 박을 나눌 때는 C / G / 처럼 적어요. (G7)처럼 괄호로 감싼 코드는 생략 가능으로 표시돼요. 쉬는 마디는 N.C. 또는 쉼, 도돌이는 |: 와 :|, 1·2번 끝은 마디 앞에 1. 2. 를 적어요. 2번 끝은 그 줄 끝까지로 읽고, 가사 줄을 두 줄 적으면 둘째 줄이 2절이 돼요. C2, C/D처럼 적은 이름은 그대로 보여 줘요. 지금 곡은 지워지지만 되돌리기로 살릴 수 있어요.</p>
   </div>
   <div class="stick">
-    <div class="arr" id="arr" aria-label="곡 구성"></div>
     <div class="pal" id="pal" aria-label="코드 팔레트"></div>
   </div>
   <nav class="presets" id="presets" aria-label="진행 채우기"></nav>
@@ -868,7 +867,7 @@ const HINT={
 const pbtn=(it,n)=>{const c=chord(it);return`<button class="pb" data-it="${esc(it)}" style="--c:${col(c.f)}"${n?` title="단축키 ${n}"`:''} ${playing?'disabled':''}><b>${esc(L(c.id))}</b><small>${esc(c.name)}</small></button>`};
 function renderPal(){const mo=mapOff(),ex=S.mode==='maj'?['빌려온 코드',BOR]:S.mode==='min'?['화성단조·나폴리',['V/vi','bVII']]:null;
   $('pal').innerHTML=`<span class="lbl">${esc(kl(S.key+mo))}</span>`+ORD().map((id,i)=>pbtn(itm(id,mo),i+1)).join('')+(ex?`<span class="lbl">${ex[0]}</span>`+ex[1].map(id=>pbtn(itm(id,mo))).join(''):'')}
-function renderArr(){let tb=0;const h=S.secs.map((s,si)=>{const o=OB(si);tb+=o.bars.length;
+function renderArr(){if(!$('arr'))return;let tb=0;const h=S.secs.map((s,si)=>{const o=OB(si);tb+=o.bars.length;
     return`<button class="ab" data-pick="${si}" aria-pressed="${si===S.cs}" style="--n:${o.bars.length}" title="${esc(s.n)} ${o.bars.length}마디"><b>${esc(s.n)}<small>${o.bars.length}</small></b><i>${o.bars.map(bar=>{const f=bar.find(isC);return`<u style="--c:${f?col(chord(f).f):'var(--line)'}"></u>`}).join('')}</i></button>`}).join('');
   const sec=Math.round(tb*S.ts*60/S.bpm);$('arr').innerHTML=h+`<span class="tot">${tb}마디 · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span>`}
 let addName=SECN[0];
@@ -959,7 +958,7 @@ function render(){
   $('cp').textContent=chordPro();
   $('undo').disabled=!hist.length||playing;$('secClr').disabled=playing;
   $('sheet').style.setProperty('--cols',S.cols);$('sheet').style.setProperty('--colsm',Math.min(4,S.cols));
-  $('pal').style.display=S.palOff?'none':'';
+  document.querySelector('.stick').style.display=S.palOff?'none':'';
   renderArr();renderPal();renderSheet();renderEd();$('why').innerHTML=whyHtml();renderFind();renderKb(c||pc);draw();save();
 }
 /* events */
@@ -972,7 +971,6 @@ function hov(e){if(!S.hov||playing)return;const b=e.target.closest('[data-it]');
 $('doors').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)put(b.dataset.d.split('|'))});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)fillPreset(PRE[+b.dataset.p][1].split(' '))});
 const scrollSec=()=>{const el=document.querySelector(`.sec[data-sec="${S.cs}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})};
-$('arr').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||playing)return;S.cs=+b.dataset.pick;S.cb=0;S.cj=0;render();scrollSec()});
 $('sheet').addEventListener('click',e=>{if(playing)return;const t=e.target;
   const ib=t.closest('[data-it]');if(ib){put([ib.dataset.it]);return}
   const lb=t.closest('[data-len]');if(lb){const n=+lb.dataset.len,it=slotIt();if(n>0)S.len=n;else S.len=0;if(n>0&&(isC(it)||isRest(it)))setLen(n);else render();return}
