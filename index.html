@@ -248,9 +248,6 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
     <h2>곡 틀</h2>
     <button class="btn" id="gridT" aria-expanded="false" aria-controls="grid">기본틀</button>
     <button class="btn" id="impT" aria-expanded="false" aria-controls="imp">악보 가져오기</button>
-    <label class="bpm" for="form">표준 구성 <select id="form"></select></label>
-    <button class="btn" id="formGo">이 구성으로 짜기</button>
-    <label class="tog" for="fillp"><input type="checkbox" id="fillp">기본 진행으로 채우기</label>
   </div>
   <div class="gridp" id="grid" hidden>
     <div class="gp" id="gp" role="grid" aria-label="한 줄 마디 수와 줄 수 고르기"></div>
@@ -954,11 +951,6 @@ $('inv').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)
 $('lyr').addEventListener('input',e=>{S.secs[S.cs].lyr[S.cb]=e.target.value.slice(0,60);renderSheet();save()});
 $('ideas').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)doIdea(+b.dataset.k)});
 $('secl').innerHTML=SECN.map(n=>`<option value="${n}">`).join('');
-$('form').innerHTML=FORMS.map((f,i)=>`<option value="${i}">${esc(f[0])}</option>`).join('');
-$('form').value=S.form;$('fillp').checked=S.fillp;
-$('form').addEventListener('change',e=>{S.form=+e.target.value;save()});
-$('fillp').addEventListener('change',e=>{S.fillp=e.target.checked;save()});
-$('formGo').addEventListener('click',()=>{if(playing)return;snap();S.secs=buildForm(S.form,S.fillp);S.cs=0;S.cb=0;S.cj=0;render();$('song').scrollIntoView({block:'start',behavior:'smooth'})});
 function panel(id){[['grid','gridT'],['imp','impT']].forEach(([p,b])=>{const open=p===id&&$(p).hidden;$(p).hidden=!open;$(b).setAttribute('aria-expanded',String(open))})}
 $('impT').addEventListener('click',()=>{panel('imp');if(!$('imp').hidden)$('impTx').focus()});
 $('impGo').addEventListener('click',()=>importChart($('impTx').value));
@@ -967,8 +959,7 @@ $('impGo').addEventListener('click',()=>importChart($('impTx').value));
 const GRIDN=['벌스 1','벌스 2','코러스','브리지','코러스 2','아웃트로','코러스 3','태그'];
 function frameFrom(rows){const secs=[];
   for(let i=0;i<rows.length;i+=2){const nb=Math.min(32,rows[i]+(rows[i+1]||0)),n=GRIDN[secs.length]||'섹션 '+(secs.length+1);
-    const pk=pack(FILLP[kindOf(n)].split(' '));
-    secs.push({n,bars:S.fillp?Array.from({length:nb},(_,k)=>[...pk[k%pk.length]]):blank(nb),lyr:[],org:[],same:null})}
+    secs.push({n,bars:blank(nb),lyr:[],org:[],same:null})}
   return secs}
 function applyFrame(rows,cols){if(playing||!rows.length)return;snap();S.cols=cols;S.secs=frameFrom(rows);S.cs=0;S.cb=0;S.cj=0;render();$('sheet').scrollIntoView({block:'start',behavior:'smooth'})}
 let gHov=null;
