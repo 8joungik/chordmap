@@ -165,8 +165,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .doors h3{flex-basis:100%;margin:6px 0 0;font-size:16px}
 .doors p{flex-basis:100%;margin:0 0 2px;font-size:14px;line-height:1.55;color:var(--mute)}
 .doors .dg{flex-basis:100%;font-size:13px;color:var(--ink);font-weight:600;margin-top:6px}
-.door{height:40px;padding:0 12px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--x) 70%,var(--line));background:none;cursor:pointer;font-size:14px;white-space:nowrap}
-.door b{font:600 15px Outfit,sans-serif}
+.door{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:6px 14px;border-radius:12px;text-align:left;border:1px dashed color-mix(in srgb,var(--x) 70%,var(--line));background:none;cursor:pointer;font-size:14px;white-space:nowrap}
+.door b{font:600 15px Outfit,"IBM Plex Sans KR",sans-serif}
+.door small{font-size:12.5px;color:var(--mute)}
 .door:hover{background:color-mix(in srgb,var(--x) 10%,var(--bg))}
 .door.home{border-color:var(--ink);border-style:solid}
 .side{display:flex;flex-direction:column;gap:18px}
@@ -953,14 +954,18 @@ function render(){
   $('legend').innerHTML=isBig()?'<span style="--c:var(--maj)">장 코드</span><span style="--c:var(--min)">단 코드</span><span style="--c:var(--d)">도미넌트 7</span><span style="--c:var(--dim)">감 코드</span><span style="--c:var(--aug)">증 코드</span><span class="ar">해결 방향</span>'
     :'<span style="--c:var(--t)">안정 (토닉)</span><span style="--c:var(--s)">이동 (서브도미넌트)</span><span style="--c:var(--d)">긴장 (도미넌트)</span><span style="--c:var(--x)">강한 끌림 (세컨더리)</span><span style="--c:var(--b)">빌려온 코드</span><span class="ar">자연스러운 흐름 방향</span>';
   $('mk').innerHTML=`지금 지도 <b>${esc(kl(S.key+mo))}</b>${mo?` · 원래 ${esc(kl(S.key))}`:''}`;
-  /* modulation doors: each puts the new key's V7 (the door) and I (the arrival) into the chosen slot and the next */
-  const fo=focusIt()?px(focusIt()).off:0,door=(dom,to,tip,cls='')=>`<button class="door${cls}" data-d="${esc(dom)}|${esc(to)}" title="${esc(tip)}"><b>${esc(chord(dom).name)}</b> → ${esc(kname(S.key+px(to).off))} 장조</button>`;
-  let d='<h3>전조 문</h3><p>곡 중간에 키를 바꾸는 문이에요. 같은 키로만 가면 뒤로 갈수록 귀가 익숙해져서 밋밋해지는데, 키를 한 번 옮기면 같은 멜로디도 새로 들려요. 버튼을 누르면 고른 칸에 새 키로 끌어당기는 7 코드(문)가, 다음 칸에 새 키의 으뜸 코드(도착)가 들어가요. 그다음부터는 그 키에서 이어 쓰면 돼요.</p>';
-  d+='<span class="dg">마지막 후렴을 띄우기</span><p>곡 끝의 후렴을 한 번 더 부를 때 반음이나 온음 올리면 클라이맥스가 확 살아나요. 발라드, K-팝, 워십에서 가장 많이 쓰는 전조예요.</p>'+
-    door(itm('V',md(fo+1)),itm('I',md(fo+1)),'반음 위로. 짧고 극적이에요',' up')+door(itm('V',md(fo+2)),itm('I',md(fo+2)),'온음 위로. 밝고 시원하게 올라가요',' up');
-  d+='<span class="dg">가까운 키로 잠깐 다녀오기</span><p>지금 키와 공통 코드가 많은 이웃 키라서 귀에 거슬리지 않게 넘어가요. 브리지나 간주에서 다른 색을 잠깐 보여 줄 때 좋아요.</p>'+
-    SEC.filter(x=>![1,2].includes(DEG[x][0])).map(x=>door(itm('V/'+x,fo),itm('I',md(fo+DEG[x][0])),`${chord(itm('V/'+x,fo)).name}을 거쳐 ${kname(S.key+fo+DEG[x][0])} 장조로`)).join('');
-  if(fo)d+=`<span class="dg">원래 키로 돌아오기</span><p>지금 고른 자리가 다른 키예요. 브리지가 끝나고 후렴으로 돌아올 때 이 문으로 처음 키에 착지해요.</p><button class="door home" data-d="V|I"><b>${esc(chord('V').name)}</b> → 원래 ${esc(kl(S.key))}</button>`;
+  /* modulation doors, always explained from the key chosen at the top */
+  const fo=focusIt()?px(focusIt()).off:0,home=kl(S.key),hn=tname(S.key),
+    door=(dom,to,title,sub,tip,cls='')=>`<button class="door${cls}" data-d="${esc(dom)}|${esc(to)}" title="${esc(tip)}"><b>${esc(title)}</b><small>${esc(sub)}</small></button>`,
+    kn=it=>{const c=chord(it);return c.nn(c.root)+('mh'.includes(c.q)?' 단조':' 장조')};
+  let d=`<h3>전조 문</h3><p>지금 곡은 <b>${esc(home)}</b>예요. 전조는 곡 중간에 키를 옮기는 거예요. 한 키로만 계속 가면 귀가 익숙해져 밋밋해지는데, 키를 옮기면 같은 멜로디도 새로 들려요. 아래 버튼을 누르면 고른 칸에 새 키로 끌어당기는 7 코드(문)가, 다음 칸에 새 키의 중심 코드(도착)가 들어가요.</p>`;
+  const up=[[1,'반음'],[2,'온음']];
+  d+=`<span class="dg">마지막 후렴을 한 단계 올리기</span><p>곡 끝에서 후렴을 한 번 더 부를 때 ${esc(hn)}보다 반음이나 온음 높은 키로 올리면 클라이맥스가 살아나요. 발라드, K-팝, 워십에서 가장 많이 써요.</p>`+
+    up.map(([n,w])=>{const dom=itm('V',n),to=itm('I',n);return door(dom,to,`${kn(to)}로 ${w} 올리기`,`${chord(dom).name} → ${chord(to).name} · ${chord(dom).name}은 ${kn(to)}의 V7`,`${hn}보다 ${w} 위`,' up')}).join('');
+  const NB={IV:['버금딸림조','가장 부드럽게 넘어가요'],V:['딸림조','한 계단 올라선 듯 밝아져요'],vi:['나란한조','같은 음들로 어둡게 바뀌어요'],ii:['','조금 쓸쓸하게 기울어요'],iii:['','살짝 그늘지게 기울어요']};
+  d+=`<span class="dg">${esc(hn)}와 가까운 키에 잠깐 들르기</span><p>${esc(home)}와 코드를 많이 나눠 쓰는 키들이에요. 그 키의 V7을 먼저 치면 귀가 그쪽으로 끌려가요. 브리지나 간주에서 잠깐 다른 색을 줄 때 쓰고, 다시 ${esc(hn)}로 돌아오면 돼요.</p>`+
+    ['IV','V','vi','ii','iii'].map(x=>{const dom=itm('V/'+x,0),to=x==='IV'?itm('I',5):x==='V'?itm('I',7):itm(x,0),r=NB[x];return door(dom,to,`${kn(to)} 쪽으로`,`${chord(dom).name} → ${chord(to).name} · ${hn}의 ${L(x)}${r[0]?' ('+r[0]+')':''}`,r[1])}).join('');
+  if(fo)d+=`<span class="dg">${esc(hn)}로 돌아오기</span><p>지금 고른 자리는 ${esc(home)}가 아닌 다른 키예요. ${esc(chord('V').name)}는 ${esc(hn)}의 V7이라, 치면 ${esc(hn)}로 돌아와 착지해요.</p>`+door('V','I',`${home}로 돌아오기`,`${chord('V').name} → ${chord('I').name}`,'처음 키로',' home');
   $('doors').innerHTML=d;
   $('now').innerHTML=c?`<div class="big">${esc(c.name)}</div><div class="meta" style="--c:${col(c.f)}"><i>${esc(c.lab)}</i> · ${FNAME[c.f]} · ${esc(kl(c.k))} · ${ev?ev.beats:S.ts}박</div><div class="notes">구성음 ${c.pcs.map((p,i)=>c.q==='o'&&i===3?FL[p]:c.nn(p)).join(' · ')}</div>`
     :`<div class="big">${sx==='%'?'유지':'빈 칸'}</div><div class="meta">${esc(S.secs[S.cs].n)} ${S.cb+1}번째 마디${pc?` · 앞 코드 ${esc(pc.name)}`:''}</div><div class="notes">팔레트, 추천, 지도에서 고른 코드가 이 칸에 들어가고 다음 칸으로 넘어가요.</div>`;
