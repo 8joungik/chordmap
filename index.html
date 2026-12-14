@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>코드 지도</title>
-<meta name="claude:search" content="곡의 틀(인트로, 벌스, 프리코러스, 코러스, 브리지, 아웃트로)을 표준 마디 구성으로 먼저 짜고, 코드 지도와 추천을 보며 빈 마디를 채워 가는 작곡 도우미입니다. 리드시트처럼 마디마다 코드, 원래 코드, 가사를 보여 주고, 텍스트 악보나 ChordPro를 가져올 수 있습니다. 방사형, 흐름, 12개 키 별 지도, 도미넌트·증3화음·감7 고리 지도, 무난·모험·과감 추천, 세컨더리 도미넌트·트라이톤 대리·ii–V 쪼개기 같은 편곡 아이디어, 생략 가능 코드 표시, 보이스 리딩 설명, 멜로디 스케치, MIDI 입출력과 MIDI 파일 저장, 리드시트 복사와 인쇄를 지원합니다. 코드 트리, 코드 맵, 리하모니제이션 도구라고도 부릅니다.">
+<meta name="claude:search" content="곡의 틀(인트로, 벌스, 프리코러스, 코러스, 브리지, 아웃트로)을 표준 마디 구성으로 먼저 짜고, 코드 지도와 추천을 보며 빈 마디를 채워 가는 작곡 도우미입니다. 리드시트처럼 마디마다 코드, 원래 코드, 가사를 보여 주고, 텍스트 악보나 ChordPro를 가져올 수 있습니다. 방사형, 흐름, 12개 키 별 지도, 도미넌트·증3화음·감7 고리 지도, 무난·모험·과감 추천, 세컨더리 도미넌트·트라이톤 대리·ii–V 쪼개기 같은 편곡 아이디어, 생략 가능 코드 표시, 보이스 리딩 설명, MIDI 입출력과 MIDI 파일 저장, 리드시트 복사와 인쇄를 지원합니다. 코드 트리, 코드 맵, 리하모니제이션 도구라고도 부릅니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
    PICTURE the whole song as bars with bar lines; empty bars waiting, the next chord glowing on the map
    COLOUR white / near-black ground; blue = 안정, coral = 이동, saffron = 긴장, magenta = 강한 끌림, green = 빌려온 색, red = 생략 가능
    TYPE Outfit for chord names, IBM Plex Sans KR for Korean text
-   LAYOUT song form + sheet first (sticky form strip + palette), then map with suggestions, editor + ideas + reasons, melody, devices, keyboard, export */
+   LAYOUT song form + sheet first (sticky form strip + palette), then map with suggestions, editor + ideas + reasons, devices, keyboard, export */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#121316,#eceae6);--mute:light-dark(#5d6068,#9da0a8);--line:light-dark(#e2e2e6,#2b2d33);--panel:light-dark(#f3f3f5,#1a1b20);--t:light-dark(#2f5bea,#7393ff);--s:light-dark(#e0532b,#ff7c55);--d:light-dark(#c98f00,#f5bd2a);--x:light-dark(#b0287c,#e463ad);--b:light-dark(#0d8a6a,#3fd1a4);--maj:light-dark(#d93a5e,#ff6f8e);--min:light-dark(#0b8fa8,#4fd3ea);--dim:light-dark(#7a4bd6,#a98bff);--aug:light-dark(#3f9a1e,#93e05b);--opt:light-dark(#d93025,#ff7a6e)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -171,31 +171,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .vl{display:block;margin-top:12px;max-width:100%}
 .vl text{font:600 13px Outfit,sans-serif;fill:var(--ink)}
 .vl .hd{font-size:14px;fill:var(--mute)}
-/* melody */
-.mtool{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px}
-.mtool .btn{height:38px;padding:0 12px;font-size:14px}
-.mtool .small{margin:0}
-.rw{display:grid;grid-template-columns:50px minmax(0,1fr);margin-top:8px}
-.rlab{padding-top:21px}
-.rlab div{height:20px;font:500 12px/20px Outfit,sans-serif;color:var(--mute);display:flex;gap:6px}
-.rlab b{color:var(--ink);width:12px;text-align:right}
-.rlab .tn{color:var(--ink)}
-.roll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;scrollbar-width:thin}
-.rin{position:relative}
-.rul{position:relative;height:21px;border-bottom:1px solid var(--line)}
-.rul span{position:absolute;top:2px;font:600 12px Outfit,sans-serif;color:var(--mute);padding-left:5px}
-.rg{position:relative;cursor:crosshair;touch-action:none;background-image:linear-gradient(to bottom,var(--line) 1px,transparent 1px),linear-gradient(to right,color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px);background-size:100% 20px,22px 100%}
-.tr{position:absolute;left:0;right:0;height:20px;background:color-mix(in srgb,var(--ink) 4%,transparent);pointer-events:none}
-.ctn{position:absolute;height:20px;background:color-mix(in srgb,var(--c) 15%,transparent);pointer-events:none}
-.band{position:relative;height:56px;border-top:1px solid var(--line)}
-.cbk{position:absolute;top:5px;bottom:5px;border-radius:7px;background:var(--c);color:var(--on);cursor:pointer;padding:2px 8px;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;justify-content:center;line-height:1.12}
-.cbk b{font:700 16px Outfit,sans-serif}
-.cbk small{font:500 12px Outfit,sans-serif;opacity:.85}
-.cbk.emp{background:none;border:1.5px dashed var(--line);color:var(--mute)}
-.cbk.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
-.bd{position:absolute;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--ink) 40%,transparent);pointer-events:none}
-.nt{position:absolute;height:16px;border-radius:4px;background:var(--c);pointer-events:none}
-.nt.nct{background:color-mix(in srgb,var(--c) 22%,var(--bg));box-shadow:inset 0 0 0 1.5px var(--c)}
 /* keyboard */
 .kb{margin-top:24px}
 .piano{position:relative;display:flex;height:150px;user-select:none;touch-action:manipulation}
@@ -229,7 +204,7 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
 @media print{
   body{background:#fff;color:#000}
   body>*:not(.top):not(#song){display:none!important}
-  .top .ctl,.top p,.formbar,#imp,.stick,.presets,#song>.tp,#song>.small,.inl,.addsec,.mtool,.rw,.sh input,.sh .cnt,.sh select,.sh .btn,.sh small{display:none!important}
+  .top .ctl,.top p,.formbar,#imp,.stick,.presets,#song>.tp,#song>.small,.inl,.addsec,.sh input,.sh .cnt,.sh select,.sh .btn,.sh small{display:none!important}
   .pn{display:inline;font-weight:600;font-size:17px}
   .sec{break-inside:avoid}
   .bar.cur{background:none}
@@ -404,11 +379,9 @@ const FORMS=[
 ];
 const FILLP={'인트로':'I IV vi V','벌스':'I vi IV V','프리코러스':'ii iii IV V','코러스':'IV V iii vi IV V I I','브리지':'vi IV I V vi IV V/V V','간주':'I IV vi V','아웃트로':'IV V I I','태그':'IV V I I',A:'I vi ii V iii vi ii V',B:'V/vi V/vi V/ii V/ii V/V V/V V V'};
 const SECN=['벌스','프리코러스','코러스','브리지','간주','인트로','아웃트로','태그'];
-const TIERS=[['safe','무난'],['adv','모험'],['spicy','과감'],['mel','멜로디에 맞게']];
+const TIERS=[['safe','무난'],['adv','모험'],['spicy','과감']];
 const EXT=[['','기본'],['3','3화음'],['7','7'],['9','9'],['sus4','sus4'],['sus2','sus2'],['add9','add9'],['6','6']];
 const EXTL={'3':'','7':'7','9':'9',sus4:'sus4',sus2:'sus2',add9:'add9','6':'6'};
-const ROWS=15,RH=20,SW=22,SCM=[0,2,4,5,7,9,11],SCm=[0,2,3,5,7,8,10];
-const DCOL=['--maj','--s','--d','--b','--t','--x','--dim'];
 const $=id=>document.getElementById(id);
 const md=n=>((n%12)+12)%12;
 /* slot grammar: ID[@keyOffset][~colour][^inversion][*beats][!optional][=shown name]; '_' empty, '%' hold */
@@ -420,7 +393,7 @@ const isSlot=it=>typeof it==='string'&&(isC(it)||/^[_%]/.test(it));
 const blank=n=>Array.from({length:n},()=>['_']);
 const clone=x=>JSON.parse(JSON.stringify(x));
 
-let S={key:0,mode:'maj',ts:4,sev:true,pat:'long',bpm:84,loop:true,view:'rad',secs:null,cs:0,cb:0,cj:0,form:0,fillp:false,melOn:true,tier:'safe',hov:true,met:false,scope:'song',mOn:false,mIn:'',mOut:'',mCh:1,mRec:false,thru:true,synth:true};
+let S={key:0,mode:'maj',ts:4,sev:true,pat:'long',bpm:84,loop:true,view:'rad',secs:null,cs:0,cb:0,cj:0,form:0,fillp:false,tier:'safe',hov:true,met:false,scope:'song',mOn:false,mIn:'',mOut:'',mCh:1,mRec:false,thru:true,synth:true};
 let legacy=null;
 try{const v=JSON.parse(localStorage.getItem('chordmap2')||'null');
   if(v&&Array.isArray(v.secs))S=Object.assign(S,v);
@@ -437,7 +410,7 @@ function pack(items){const bars=[];let parts=[],fill=0;
 function kindOf(n){if(/^A(\s|$)/.test(n))return'A';if(/^B(\s|$)/.test(n))return'B';return Object.keys(FILLP).find(k=>n.startsWith(k))||'벌스'}
 function buildForm(fi,fill){const F=FORMS[fi]||FORMS[0],names=F[1].map(x=>x[0]);
   return F[1].map(([n,nb,ln])=>{const pk=pack(FILLP[kindOf(n)].split(' ')),li=ln?names.indexOf(ln):-1;
-    return{n,bars:fill?Array.from({length:nb},(_,i)=>[...pk[i%pk.length]]):blank(nb),lyr:[],org:[],mel:[],same:li>=0?li:null}})}
+    return{n,bars:fill?Array.from({length:nb},(_,i)=>[...pk[i%pk.length]]):blank(nb),lyr:[],org:[],same:li>=0?li:null}})}
 function normSec(s){
   if(!Array.isArray(s.bars))s.bars=[];
   s.bars=s.bars.filter(Array.isArray).map(b=>{b=b.filter(isSlot).slice(0,S.ts);return b.length?b:['_']}).slice(0,32);
@@ -445,9 +418,9 @@ function normSec(s){
   s.n=String(s.n||'벌스').slice(0,14);
   s.lyr=Array.isArray(s.lyr)?s.lyr.map(x=>String(x||'').slice(0,60)):[];
   s.org=Array.isArray(s.org)?s.org.map(x=>String(x||'')):[];
-  s.mel=(Array.isArray(s.mel)?s.mel:[]).filter(m=>m&&m.s>=0&&m.d>=0&&m.d<ROWS&&m.l>0);
+  delete s.mel;
   if(!Number.isInteger(s.same))s.same=null}
-if(legacy)S.secs=legacy.map(s=>({n:s.n||'벌스',bars:pack((s.prog||[]).filter(isC)),mel:s.mel||[],lyr:[],org:[],same:null}));
+if(legacy)S.secs=legacy.map(s=>({n:s.n||'벌스',bars:pack((s.prog||[]).filter(isC)),lyr:[],org:[],same:null}));
 if(!Array.isArray(S.secs)||!S.secs.length){const f=S.fillp;S.secs=buildForm(0,true);S.secs.forEach((s,i)=>{if(i&&!f&&s.same==null)s.bars=blank(s.bars.length)});S.cs=2;S.cb=0;S.cj=0}
 S.secs.forEach(normSec);
 S.secs.forEach((s,i)=>{if(s.same!=null&&!(s.same!==i&&S.secs[s.same]&&S.secs[s.same].same==null))s.same=null});
@@ -522,17 +495,7 @@ function tiers(c){
   if(id==='I'||id==='vi'){sp.push({it:itm('I',md(off+4)),fe:`${kname(S.key+off+4)} 장조로 순간이동, 영화음악 같은 3도 전조`,door:1});sp.push({it:itm('I',md(off+8)),fe:`${kname(S.key+off+8)} 장조로 3도 아래 전조`,door:1})}
   return{safe:dedupe(safe),adv:dedupe(adv),spicy:dedupe(sp)};
 }
-function melFits(){
-  const mel=OB(S.cs).mel;if(!mel.length)return[];
-  const ev=flat(S.cs),st=slotSt(S.cb,S.cj),e=curEv(),en=e?Math.max(st+2,e.st+e.beats*2):st+S.ts*2,w={};let tot=0;
-  mel.forEach(m=>{const ov=Math.min(en,m.s+m.l)-Math.max(st,m.s);if(ov>0){const pc=md(melPitch(m,ev));w[pc]=(w[pc]||0)+ov;tot+=ov}});
-  if(!tot)return[];
-  const off=mapOff(),cid=cur()?px(cur()).id:null,pcs=Object.keys(w).map(Number);
-  return ALL.map(id=>{const c=chord(itm(id,off));let sc=0;pcs.forEach(p=>sc+=w[p]*(c.pcs.includes(p)?1:-.7));const hit=pcs.filter(p=>c.pcs.includes(p)).length;
-    return{it:itm(id,off),id,sc:sc/tot,fe:`이 칸 멜로디 음 ${pcs.length}개 중 ${hit}개가 코드톤`}})
-    .filter(x=>x.sc>0&&x.id!==cid).sort((a,b)=>b.sc-a.sc).slice(0,6);
-}
-function sugList(){if(S.tier==='mel'){const m=melFits();if(m.length)return m}const T=tiers(prevIt());return T[S.tier]||T.safe}
+function sugList(){const T=tiers(prevIt());return T[S.tier]||T.safe}
 
 /* audio */
 let ctx,out,mOut=null,live=null;const keys=new Set(),fset=new Set();
@@ -563,8 +526,6 @@ function playChord(c,t,beats){
   else{tone(bass,t,T,.4);const sq=[...up,up[up.length-1]+12,...up.slice(1).reverse()];for(let i=0;i<beats*2;i++)tone(sq[i%sq.length],t+i*b/2,b*.9,.18)}
 }
 function audition(items){items=items.filter(isC);if(playing||!items.length)return;const a=ac(),d=60/S.bpm*2;items.forEach((it,i)=>playChord(chord(it),a.currentTime+.02+i*d,2))}
-function keyAt(step,ev){let k=md(S.key);ev.forEach(e=>{if(e.st<=step&&isC(e.it))k=md(S.key+px(e.it).off)});return k}
-function melPitch(m,ev){const k=keyAt(m.s,ev),t=md(k+(S.mode==='min'?9:0)),sc=S.mode==='min'?SCm:SCM;return 60+t-(t>=6?12:0)+sc[m.d%7]+12*Math.floor(m.d/7)}
 
 /* playback, from the chosen slot */
 let playing=false,timer=0,uiT=[];
@@ -579,7 +540,6 @@ function play(){
   const tick=()=>{if(!playing)return;const n=Ls.length;if(!S.loop&&step>=n){stop();return}
     const {si,e,ev}=Ls[step%n],b=60/S.bpm;
     if(isC(e.it))playChord(chord(e.it),t,e.beats);
-    OB(si).mel.forEach(m=>{if(m.s>=e.st&&m.s<e.st+e.beats*2)tone(melPitch(m,ev),t+(m.s-e.st)*b/2,m.l*b/2*.95,.2)});
     if(S.met)for(let k=0;k<e.beats;k++)click(t+k*b,(beatN+k)%S.ts===0);
     beatN+=e.beats;
     uiT.push(setTimeout(()=>{if(!playing)return;S.cs=si;S.cb=e.b;S.cj=e.j;render()},Math.max(0,(t-a.currentTime)*1000)));
@@ -608,14 +568,14 @@ function uniq(name){const base=name.replace(/\s*\d+$/,'');if(!S.secs.some(s=>s.n
 function shiftLinks(from,by){S.secs.forEach(s=>{if(s.same!=null&&s.same>=from)s.same+=by})}
 function setBars(n){const o=OB(S.cs);n=Math.max(1,Math.min(32,n));if(n===o.bars.length||playing)return;snap();while(o.bars.length<n)o.bars.push(['_']);o.bars.length=n;render()}
 function link(v){if(playing)return;snap();const s=S.secs[S.cs];
-  if(v===''){if(s.same!=null){const o=OB(S.cs);s.bars=clone(o.bars);s.org=[...o.org];s.mel=clone(o.mel);s.same=null}}else s.same=+v;render()}
+  if(v===''){if(s.same!=null){const o=OB(S.cs);s.bars=clone(o.bars);s.org=[...o.org];s.same=null}}else s.same=+v;render()}
 function moveSec(d){const i=S.cs,j=i+d,A=S.secs;if(j<0||j>=A.length||playing)return;snap();[A[i],A[j]]=[A[j],A[i]];A.forEach(s=>{if(s.same===i)s.same=j;else if(s.same===j)s.same=i});S.cs=j;render()}
 function delSec(){const A=S.secs,i=S.cs;if(A.length<2||playing)return;snap();const src=OB(i);
-  A.forEach((s,k)=>{if(k!==i&&s.same===i){s.bars=clone(src.bars);s.org=[...src.org];s.mel=clone(src.mel);s.same=null}});
+  A.forEach((s,k)=>{if(k!==i&&s.same===i){s.bars=clone(src.bars);s.org=[...src.org];s.same=null}});
   A.splice(i,1);A.forEach(s=>{if(s.same!=null&&s.same>i)s.same--});S.cs=Math.max(0,i-1);S.cb=0;S.cj=0;render()}
 function addSec(name,linkTo){if(playing||S.secs.length>=24)return;snap();const i=S.cs,nb=/인트로|아웃트로|프리코러스|간주|태그/.test(name)?4:8;
   shiftLinks(i+1,1);const lt=linkTo==null?null:linkTo>i?linkTo+1:linkTo;
-  S.secs.splice(i+1,0,{n:uniq(name),bars:lt==null?blank(nb):clone(S.secs[lt].bars),lyr:[],org:[],mel:[],same:lt});S.cs=i+1;S.cb=0;S.cj=0;render()}
+  S.secs.splice(i+1,0,{n:uniq(name),bars:lt==null?blank(nb):clone(S.secs[lt].bars),lyr:[],org:[],same:lt});S.cs=i+1;S.cb=0;S.cj=0;render()}
 
 /* map layouts */
 const svg=$('map'),fig=$('fig');let P={},GEO={};
@@ -750,45 +710,6 @@ function renderFind(){
 $('fRes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fadd)put([b.dataset.fadd]);else{fset.clear();renderFind();renderKb(fch())}});
 $('find').addEventListener('change',()=>{fset.clear();renderFind();renderKb(fch())});
 
-/* melody roll for the chosen section */
-function chordToneAt(m,ev){let r=null;ev.forEach(e=>{if(e.st<=m.s)r=e});if(!r||!isC(r.it))return true;return chord(r.it).pcs.includes(md(melPitch(m,ev)))}
-/* rows are the seven scale notes of the key over two octaves, so only notes in the key can be drawn */
-let rollX=0,rollCur='';
-function renderRoll(){
-  const roll=$('roll');if(!roll)return;
-  const ev=flat(S.cs),o=OB(S.cs),N=o.bars.length*S.ts*2,bw=S.ts*2*SW,ce=curEv(),mn=S.mode==='min',sc=mn?SCm:SCM,tk=k=>md(k+(mn?9:0)),k0=md(S.key+mapOff()),t0=tk(k0);
-  $('rlab').innerHTML=Array.from({length:ROWS},(_,r)=>{const d=ROWS-1-r;return`<div${d%7?'':' class="tn"'}><b>${d%7+1}</b>${nm(t0+sc[d%7],k0)}</div>`}).join('');
-  let h=`<div class="rin" style="width:${N*SW}px"><div class="rul">`;
-  for(let b=0;b<o.bars.length;b++)h+=`<span style="left:${b*bw}px">${b+1}</span>`;
-  h+=`</div><div class="rg" id="rg" style="height:${ROWS*RH}px">`;
-  [0,7,14].forEach(d=>{if(d<ROWS)h+=`<div class="tr" style="top:${(ROWS-1-d)*RH}px"></div>`});
-  ev.forEach(e=>{if(!isC(e.it))return;const c=chord(e.it),t=tk(md(S.key+px(e.it).off));
-    for(let d=0;d<ROWS;d++)if(c.pcs.includes(md(t+sc[d%7])))h+=`<div class="ctn" style="left:${e.st*SW}px;width:${e.beats*2*SW}px;top:${(ROWS-1-d)*RH}px;--c:${col(c.f)}"></div>`});
-  for(let b=0;b<o.bars.length;b++)h+=`<div class="bd" style="left:${b*bw}px"></div>`;
-  o.mel.forEach(m=>{h+=`<div class="nt${chordToneAt(m,ev)?'':' nct'}" style="left:${m.s*SW+1}px;top:${(ROWS-1-m.d)*RH+2}px;width:${m.l*SW-2}px;--c:var(${DCOL[m.d%7]})"></div>`});
-  h+='</div><div class="band">';
-  ev.forEach(e=>{const c=isC(e.it)?chord(e.it):null,on=ce&&ce.st===e.st;
-    h+=`<div class="cbk${c?'':' emp'}${on?' on':''}" data-b="${e.b}" data-j="${e.j}" style="left:${e.st*SW+2}px;width:${e.beats*2*SW-4}px;--c:${c?col(c.f):'transparent'};--on:${c?onc(c.f):'inherit'}" title="${esc(c?c.name+' · '+c.lab:'빈 칸')}">${c?`<b>${esc(L(c.id))}</b><small>${esc(c.name)}</small>`:'<small>빈 칸</small>'}</div>`});
-  roll.innerHTML=h+'</div></div>';
-  const key=S.cs+':'+S.cb+':'+S.cj;
-  if(key!==rollCur&&ce){rollCur=key;const x=ce.st*SW,w=roll.clientWidth;if(x<rollX||x>rollX+w-80)rollX=Math.max(0,x-40)}
-  roll.scrollLeft=rollX;
-}
-let drag=null;
-$('sheet').addEventListener('scroll',e=>{if(e.target.id==='roll')rollX=e.target.scrollLeft},true);
-$('sheet').addEventListener('pointerdown',e=>{
-  if(playing)return;const cb=e.target.closest('.cbk');if(cb){e.preventDefault();S.cb=+cb.dataset.b;S.cj=+cb.dataset.j;audition([slotIt()]);render();return}
-  const rg=e.target.closest('#rg');if(!rg)return;
-  const o=OB(S.cs),N=o.bars.length*S.ts*2,r=rg.getBoundingClientRect(),s=Math.floor((e.clientX-r.left)/SW),d=ROWS-1-Math.floor((e.clientY-r.top)/RH);if(d<0||d>=ROWS||s<0||s>=N)return;
-  e.preventDefault();snap();
-  const j=o.mel.findIndex(m=>m.d===d&&s>=m.s&&s<m.s+m.l);
-  if(j>=0){o.mel.splice(j,1);render();return}
-  const m={s,d,l:1};o.mel.push(m);drag={m,N};
-  const a=ac();tone(melPitch(m,flat(S.cs)),a.currentTime+.01,.35,.22);renderRoll();
-});
-window.addEventListener('pointermove',e=>{if(!drag)return;const rg=$('rg');if(!rg)return;const r=rg.getBoundingClientRect(),m=drag.m,l=Math.min(32,drag.N-m.s,Math.max(1,Math.floor((e.clientX-r.left)/SW)-m.s+1));if(l!==m.l){m.l=l;renderRoll()}});
-const endDrag=()=>{if(drag){drag=null;render()}};
-window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
 
 /* reasons */
 function cad(a,b){
@@ -831,10 +752,6 @@ function whyHtml(){
       h+=`<li>${keep.length?`공통음 ${keep.map(([x])=>p.nn(x%12)).join(', ')}은 그대로 남고`:'공통음은 없고'}${mv.length?`, ${mv.map(([x,z])=>`${p.nn(x%12)}는 ${MV(z-x)} ${c.nn(z%12)}`).join(', ')}로 움직여요.`:' 나머지 음이 도약해요.'}</li>`}}
   else h+='<li>곡의 첫 코드예요. 여기서 곡의 첫인상이 정해져요.</li>';
   if(c.opt)h+='<li>빼도 진행이 이어지는 꾸밈 코드로 표시했어요. 악보에서 빨간색으로 보이고, 글로 내보낼 때는 괄호로 감싸요.</li>';
-  const mel=OB(S.cs).mel,e=curEv();
-  if(mel.length&&e){const ev=flat(S.cs),st=e.st,en=st+e.beats*2,ms=mel.filter(m=>m.s<en&&m.s+m.l>st);
-    if(ms.length){const pcs=[...new Set(ms.map(m=>md(melPitch(m,ev))))],ct=pcs.filter(x=>c.pcs.includes(x)),nct=pcs.filter(x=>!c.pcs.includes(x));
-      h+=`<li>이 칸 멜로디 음 ${pcs.length}개 중 ${ct.length}개가 코드톤이에요.${nct.length?` ${nct.map(x=>c.nn(x)).join(', ')}은 코드 밖의 음이라 지나가는 음이나 꾸밈음으로 들려요.`:' 멜로디와 아주 잘 맞아요.'}</li>`}}
   h+='</ul>';
   if(p&&p.off===c.off)h+=vlSvg(p,c);
   return h;
@@ -897,10 +814,6 @@ function renderSheet(){
       const org=o.org[b],bo=[mk,org?'원래 '+org:''].filter(Boolean).join(' · ');
       h+=`<div class="bar${cb?' cur':''}${b===nb-1?' fin':''}"><div class="slots">${sl}</div>${bo?`<div class="bo">${esc(bo)}</div>`:''}<div class="bl">${esc(s.lyr[b]||'')}</div></div>`});
     h+='</div>';
-    if(on){h+=`<div class="mtool"><button class="btn" data-act="melon" aria-pressed="${S.melOn}">${S.melOn?'멜로디 접기':'멜로디 그리기'}</button>`;
-      if(S.melOn)h+=`<button class="btn" data-act="melclr" ${o.mel.length&&!playing?'':'disabled'}>멜로디 지우기</button><span class="small">지금 키의 음만 줄로 놓았어요. 칸을 누르면 음이 생기고, 끌면 길어지고, 다시 누르면 지워져요. 색 띠는 그 코드의 구성음이라 띠 위에 찍으면 잘 어울려요.</span>`;
-      h+='</div>';
-      if(S.melOn)h+='<div class="rw"><div class="rlab" id="rlab"></div><div class="roll" id="roll"></div></div>'}
     if(on&&inl.length)h+=`<div class="inl"><span>${p?esc(chord(p).name)+' 다음':'첫 코드'}</span>${inl.map(x=>{const n=chord(x.it);return`<button data-it="${esc(x.it)}" style="--c:${col(n.f)}" title="${esc(x.fe)}">${esc(n.name)}</button>`}).join('')}</div>`;
     h+='</div>'});
   h+=`<div class="addsec"><label class="bpm" for="addN">새 섹션 <select id="addN">${SECN.map(n=>`<option${n===addName?' selected':''}>${n}</option>`).join('')}</select></label><button class="btn" id="addS" ${S.secs.length>=24||playing?'disabled':''}>고른 섹션 뒤에 추가</button></div>`;
@@ -955,15 +868,15 @@ function render(){
   $('now').innerHTML=c?`<div class="big">${esc(c.name)}</div><div class="meta" style="--c:${col(c.f)}"><i>${esc(c.lab)}</i> · ${FNAME[c.f]} · ${esc(kl(c.k))} · ${ev?ev.beats:S.ts}박</div><div class="notes">구성음 ${c.pcs.map((p,i)=>c.q==='o'&&i===3?FL[p]:c.nn(p)).join(' · ')}</div>`
     :`<div class="big">${sx==='%'?'유지':'빈 칸'}</div><div class="meta">${esc(S.secs[S.cs].n)} ${S.cb+1}번째 마디${pc?` · 앞 코드 ${esc(pc.name)}`:''}</div><div class="notes">팔레트, 추천, 지도에서 고른 코드가 이 칸에 들어가고 다음 칸으로 넘어가요.</div>`;
   $('nextT').textContent=pc?`${pc.name} 다음에 이걸 쳐 보세요`:'첫 코드로 이걸 쳐 보세요';
-  const mf=melFits();if(S.tier==='mel'&&!mf.length&&!OB(S.cs).mel.length)S.tier='safe';
-  $('tiers').innerHTML=TIERS.map(([v,n])=>`<button data-t="${v}" aria-pressed="${S.tier===v}" ${v==='mel'&&!mf.length?'disabled title="멜로디를 그리면 열려요"':''}>${n}</button>`).join('');
+  if(!TIERS.some(t=>t[0]===S.tier))S.tier='safe';
+  $('tiers').innerHTML=TIERS.map(([v,n])=>`<button data-t="${v}" aria-pressed="${S.tier===v}">${n}</button>`).join('');
   const L1=sugList();
   $('next').innerHTML=L1.length?L1.map(s=>{const n=chord(s.it);return`<button class="${s.door?'dr':''}" data-it="${esc(s.it)}" style="--c:${col(n.f)}" ${playing?'disabled':''}><span class="dot"></span><span class="cn">${esc(n.name)}<small>${esc(n.lab)}</small></span><span class="fe">${esc(s.fe)}</span></button>`}).join('')
     :'<p class="empty">이 단계에는 추천이 없어요. 다른 단계를 눌러 보세요.</p>';
   $('presets').innerHTML='<span class="lbl">고른 마디부터 채우기</span>'+PRE.map(([n,p],i)=>`<button data-p="${i}" ${playing?'disabled':''}>${esc(n)}<b>${esc(p.split(' ').map(x=>L(px(x).id)).join('–'))}</b></button>`).join('');
   $('cp').textContent=chordPro();
   $('undo').disabled=!hist.length||playing;$('secClr').disabled=playing;
-  renderArr();renderPal();renderSheet();renderEd();$('why').innerHTML=whyHtml();renderRoll();renderFind();renderKb(c||pc);draw();save();
+  renderArr();renderPal();renderSheet();renderEd();$('why').innerHTML=whyHtml();renderFind();renderKb(c||pc);draw();save();
 }
 /* events */
 $('next').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b)put([b.dataset.it])});
@@ -981,8 +894,7 @@ $('sheet').addEventListener('click',e=>{if(playing)return;const t=e.target;
   const sl=t.closest('.sl');if(sl){S.cs=+sl.dataset.s;S.cb=+sl.dataset.b;S.cj=+sl.dataset.j;audition([slotIt()]);render();const n=document.querySelector('.sl.on');if(n)n.focus();return}
   const pk=t.closest('[data-pick]');if(pk){S.cs=+pk.dataset.pick;S.cb=0;S.cj=0;render();return}
   const a=t.closest('[data-act]');if(a){const v=a.dataset.act,n=OB(S.cs).bars.length;
-    if(v==='bm')setBars(n-1);else if(v==='bp')setBars(n+1);else if(v==='up')moveSec(-1);else if(v==='dn')moveSec(1);else if(v==='rep')addSec(S.secs[own(S.cs)].n,own(S.cs));else if(v==='del')delSec();
-    else if(v==='melon'){S.melOn=!S.melOn;render()}else if(v==='melclr'){const o=OB(S.cs);if(o.mel.length){snap();o.mel=[];render()}}return}
+    if(v==='bm')setBars(n-1);else if(v==='bp')setBars(n+1);else if(v==='up')moveSec(-1);else if(v==='dn')moveSec(1);else if(v==='rep')addSec(S.secs[own(S.cs)].n,own(S.cs));else if(v==='del')delSec();return}
   if(t.id==='addS')addSec(addName)});
 $('sheet').addEventListener('input',e=>{if(e.target.id==='sname'){S.secs[S.cs].n=e.target.value.slice(0,14)||'섹션';renderArr();save()}});
 $('sheet').addEventListener('change',e=>{const t=e.target;if(t.id==='slink')link(t.value);else if(t.id==='sname'){if(!t.value.trim())S.secs[S.cs].n='섹션';render()}else if(t.id==='addN')addName=t.value});
@@ -1127,7 +1039,7 @@ function importChart(txt){
     const bs=s.bars.slice(0,32).map((b,i)=>{lyr[i]=(b.lyr||'').slice(0,60);org[i]=b.org||'';bars++;
       const sl=b.slots.slice(0,S.ts).map(x=>{if(x==='%')return'%';const pc=pname(x),it=pc&&toItem(pc);if(!it)miss++;return it||'_='+String(x).replace(/=/g,'')});
       return sl.length?sl:['_']});
-    return{n:s.n,bars:bs,lyr,org,mel:[],same:null}});
+    return{n:s.n,bars:bs,lyr,org,same:null}});
   S.secs.forEach(normSec);S.cs=0;S.cb=0;S.cj=0;syncCtl();render();
   msg(`섹션 ${S.secs.length}개, ${bars}마디를 불러왔어요. 키는 ${kl(S.key)}로 잡았어요.${miss?` 지도에 없는 코드 ${miss}개는 이름만 회색으로 남겼어요.`:''}`);
 }
@@ -1137,7 +1049,6 @@ function exportMidi(){
   const TPQ=480,ev=[];let t0=0;
   S.secs.forEach((s,si)=>{const fl=flat(si),o=OB(si);
     fl.forEach(e=>{if(!isC(e.it))return;const c=chord(e.it),st=t0+e.st*TPQ/2,T=e.beats*TPQ;[36+c.bass,...voice(c)].forEach((m,j)=>ev.push([st,0x90,m,j?70:88],[st+T-10,0x80,m,0]))});
-    o.mel.forEach(m=>{const st=t0+m.s*TPQ/2,p=melPitch(m,fl);ev.push([st,0x91,p,100],[st+m.l*TPQ/2-10,0x81,p,0])});
     t0+=o.bars.length*S.ts*TPQ});
   if(!ev.length){$('mid').textContent='곡이 비어 있어요';setTimeout(()=>$('mid').textContent='MIDI 파일 저장',1800);return}
   ev.sort((a,b)=>a[0]-b[0]||(a[1]&0xf0)-(b[1]&0xf0));
