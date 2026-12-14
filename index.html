@@ -103,6 +103,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .bar.cur{background:var(--panel)}
 .slots{display:flex;gap:2px}
 .sl{flex:1 1 0;min-width:0;height:34px;border:0;border-radius:6px;background:none;cursor:pointer;padding:0 5px;text-align:left;font:600 16px Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 -3px color-mix(in srgb,var(--c) 75%,transparent)}
+.sl.on{position:relative;padding-right:26px}
+.dd{position:absolute;right:2px;top:3px;bottom:3px;width:22px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-style:normal;font-size:13px;background:color-mix(in srgb,var(--bg) 22%,transparent);color:var(--bg)}
+.dd:hover,.dd.open{background:var(--bg);color:var(--ink)}
+.pop{position:absolute;z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:10px;min-width:220px;max-width:min(360px,92vw)}
+.pop[hidden]{display:none}
+.pop>p{margin:0 4px 8px;font-size:13px;color:var(--mute)}
+.pop button{display:flex;width:100%;align-items:baseline;gap:10px;border:0;background:none;border-radius:8px;padding:8px 8px;cursor:pointer;text-align:left;box-shadow:inset 3px 0 var(--c)}
+.pop button:hover,.pop button:focus-visible{background:var(--panel)}
+.pop b{font:600 16px Outfit,sans-serif;min-width:4.5em}
+.pop small{font-size:12.5px;color:var(--mute);line-height:1.35}
 .sl:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .sl.hold,.sl.emp,.sl.unk,.sl.rest{box-shadow:none;color:var(--mute);font-weight:500}
 .slots>.sl:nth-last-child(n+4),.slots>.sl:nth-last-child(n+4)~.sl{font-size:14px;padding:0 3px}
@@ -453,7 +463,7 @@ if(!Array.isArray(S.secs)||!S.secs.length){const f=S.fillp;S.secs=buildForm(0,tr
 S.secs.forEach(normSec);
 S.secs.forEach((s,i)=>{if(s.same!=null&&!(s.same!==i&&S.secs[s.same]&&S.secs[s.same].same==null))s.same=null});
 /* the song is one continuous chart, no verse/chorus split */
-function oneSec(){if(S.secs.length<=1){if(S.secs[0])S.secs[0].same=null;return}const bars=[],lyr=[],org=[];
+function oneSec(){if(S.secs.length<=1){if(S.secs[0]){S.secs[0].same=null;S.secs[0].n='곡'}return}const bars=[],lyr=[],org=[];
   S.secs.forEach((s,si)=>{const o=OB(si);o.bars.forEach((b,i)=>{bars.push(clone(b));lyr.push(s.lyr[i]||'');org.push(o.org[i]||'')})});
   S.secs=[{n:'곡',bars:bars.slice(0,128),lyr:lyr.slice(0,128),org:org.slice(0,128),same:null}];S.cs=0}
 oneSec();
@@ -878,7 +888,7 @@ function renderArr(){if(!$('arr'))return;let tb=0;const h=S.secs.map((s,si)=>{co
   const sec=Math.round(tb*S.ts*60/S.bpm);$('arr').innerHTML=h+`<span class="tot">${tb}마디 · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span>`}
 let addName=SECN[0];
 function renderSheet(){
-  const inl=playing?[]:sugList().slice(0,7),p=prevIt();let h='';
+  let h='';
   S.secs.forEach((s,si)=>{const o=OB(si),oi=own(si),on=si===S.cs,nb=o.bars.length;let po=0;
     h+=`<div class="sec" data-sec="${si}"><div class="bars">`;
     let run='_';
@@ -889,12 +899,11 @@ function renderSheet(){
         const he=x.id==='%'&&!isC(run)&&!isRest(run);if(x.id!=='%')run=it;
         const t=c?c.name:isRest(it)?'쉼':he?'·':x.id==='%'?(bar.length>1?'/':'%'):(x.raw||'·');
         const cls=['sl',gw===1&&S.ts>2&&'b1',onj&&'on',he&&'emp',x.id==='%'&&!he&&'hold',isRest(it)&&'rest',x.id==='_'&&(x.raw?'unk':'emp'),c&&x.opt&&'opt'].filter(Boolean).join(' ');
-        return`<button class="${cls}" data-s="${si}" data-b="${b}" data-j="${j}" style="--c:${c?col(c.f):'transparent'};flex-grow:${gw}"${c?` title="${esc(c.name)} · ${gw}박"`:''} aria-label="${esc(s.n)} ${b+1}번째 마디${bar.length>1?` ${j+1}번째 칸`:''}: ${esc(c?c.name:isRest(it)?'쉼':x.id==='%'?'앞 코드 유지':'빈 칸')}">${esc(t)}</button>`}).join('');
+        return`<button class="${cls}" data-s="${si}" data-b="${b}" data-j="${j}" style="--c:${c?col(c.f):'transparent'};flex-grow:${gw}"${c?` title="${esc(c.name)} · ${gw}박"`:''} aria-label="${b+1}번째 마디${bar.length>1?` ${j+1}번째 칸`:''}: ${esc(c?c.name:isRest(it)?'쉼':x.id==='%'?'앞 코드 유지':'빈 칸')}">${esc(t)}${onj&&!playing?'<i class="dd" data-dd="1" title="이 자리에 올 코드 추천">▾</i>':''}</button>`}).join('');
       const org=o.org[b],bo=[mk,org?'원래 '+org:''].filter(Boolean).join(' · ');
       h+=`<div class="bar${cb?' cur':''}${b===nb-1?' fin':''}"><div class="slots">${sl}</div>${bo?`<div class="bo">${esc(bo)}</div>`:''}<div class="bl">${esc(s.lyr[b]||'')}</div></div>`});
     h+='</div>';
     if(on)h+=lenHtml();
-    if(on&&inl.length)h+=`<div class="inl"><span>${p?esc(chord(p).name)+' 다음':'첫 코드'}</span>${inl.map(x=>{const n=chord(x.it);return`<button data-it="${esc(x.it)}" style="--c:${col(n.f)}" title="${esc(x.fe)}">${esc(n.name)}</button>`}).join('')}</div>`;
     h+='</div>'});
   $('sheet').innerHTML=h;
 }
@@ -933,7 +942,7 @@ function sheetMd(){
     return out.join('\n')}).join('\n');
 }
 function render(){
-  fixCur();
+  fixCur();closePop();
   const it=cur(),c=it?chord(it):null,pi=prevIt(),pc=pi?chord(pi):null,mo=mapOff(),ev=curEv(),sx=px(slotIt()).id;
   VIEWS.forEach(([b,v])=>$(b).setAttribute('aria-pressed',S.view===v));
   $('vHint').textContent=HINT[S.view]||'';
@@ -969,7 +978,26 @@ function hov(e){if(!S.hov||playing)return;const b=e.target.closest('[data-it]');
 $('doors').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)put(b.dataset.d.split('|'))});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)fillPreset(PRE[+b.dataset.p][1].split(' '))});
 const scrollSec=()=>{const el=document.querySelector(`.sec[data-sec="${S.cs}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})};
+/* ▾ on the chosen slot: suggestions pop up there, picking one swaps the chord in place */
+var pop=document.createElement('div'),popT=0,popA=0;pop.className='pop';pop.hidden=true;pop.setAttribute('role','menu');document.body.appendChild(pop);
+function openPop(){if(playing)return;const dd=document.querySelector('.dd');if(!dd)return;clearTimeout(popT);
+  const p=prevIt(),c=cur(),list=sugList().slice(0,8);
+  pop.innerHTML=`<p>${p?esc(chord(p).name)+' 다음에 어울리는 코드':'첫 코드로 좋은 코드'}${c?` · 고르면 ${esc(chord(c).name)}가 바뀌어요`:''}</p>`+
+    (list.length?list.map(x=>{const n=chord(x.it);return`<button role="menuitem" data-pit="${esc(x.it)}" style="--c:${col(n.f)}"><b>${esc(n.name)}</b><small>${esc(x.fe)}</small></button>`}).join(''):'<p>추천이 없어요. 지도에서 골라 보세요.</p>');
+  pop.hidden=false;const r=dd.closest('.sl').getBoundingClientRect(),w=pop.offsetWidth;
+  pop.style.left=Math.max(scrollX+8,Math.min(r.left+scrollX,scrollX+innerWidth-w-8))+'px';pop.style.top=(r.bottom+scrollY+6)+'px';dd.classList.add('open')}
+function closePop(){if(!pop)return;clearTimeout(popT);pop.hidden=true;const d=document.querySelector('.dd.open');if(d)d.classList.remove('open')}
+function pickPop(it){const was=slotIt();closePop();if(isC(was)||isRest(was)){if(playing)return;snap();const o=px(it);o.dur=0;OB(S.cs).bars[S.cb][S.cj]=bx(o);audition([it]);render()}else put([it])}
+$('sheet').addEventListener('mouseover',e=>{if(e.target.closest('.dd')&&pop.hidden)openPop();else if(e.target.closest('.dd'))clearTimeout(popT)});
+$('sheet').addEventListener('mouseout',e=>{if(e.target.closest('.dd')&&!pop.contains(e.relatedTarget))popT=setTimeout(closePop,350)});
+pop.addEventListener('mouseenter',()=>clearTimeout(popT));
+pop.addEventListener('mouseleave',e=>{if(!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.dd')))popT=setTimeout(closePop,350)});
+pop.addEventListener('mouseover',e=>{const b=e.target.closest('[data-pit]');if(!b||!S.hov)return;clearTimeout(popA);popA=setTimeout(()=>audition([b.dataset.pit]),140)});
+pop.addEventListener('click',e=>{const b=e.target.closest('[data-pit]');if(b)pickPop(b.dataset.pit)});
+document.addEventListener('click',e=>{if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('.dd'))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closePop()});
 $('sheet').addEventListener('click',e=>{if(playing)return;const t=e.target;
+  if(t.closest('.dd')){if(pop.hidden)openPop();else closePop();return}
   const ib=t.closest('[data-it]');if(ib){put([ib.dataset.it]);return}
   const lb=t.closest('[data-len]');if(lb){const n=+lb.dataset.len,it=slotIt();if(n>0)S.len=n;else S.len=0;if(n>0&&(isC(it)||isRest(it)))setLen(n);else render();return}
   const sl=t.closest('.sl');if(sl){S.cs=+sl.dataset.s;S.cb=+sl.dataset.b;S.cj=+sl.dataset.j;audition([slotIt()]);render();const n=document.querySelector('.sl.on');if(n)n.focus();return}
