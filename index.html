@@ -78,11 +78,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .pb b{font:600 17px Outfit,sans-serif}
 .pb small{font:500 12px Outfit,sans-serif;color:var(--mute);white-space:nowrap}
 .pb:hover{background:color-mix(in srgb,var(--c) 22%,var(--bg))}
-.presets{display:flex;gap:8px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:thin}
-.presets .lbl{flex:none;align-self:center;font-size:14px;color:var(--mute);margin-right:2px}
-.presets button{flex:none;height:40px;border:1px solid var(--line);background:none;border-radius:999px;padding:0 14px;cursor:pointer;font-size:14px;white-space:nowrap}
-.presets button:hover{border-color:var(--ink)}
-.presets b{font:600 13px Outfit,sans-serif;color:var(--mute);margin-left:6px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 18px;padding:12px 0 6px}
+.presets .lbl{grid-column:1/-1;font-size:14px;color:var(--mute);margin-bottom:4px}
+.presets button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:40px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;cursor:pointer;font-size:14px;text-align:left}
+.presets button:hover{border-bottom-color:var(--ink)}
+.presets b{font:600 13px Outfit,sans-serif;color:var(--mute);white-space:nowrap}
+@media(max-width:600px){.presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.presets button{flex-direction:column;gap:2px}}
 /* the sheet */
 .sec{margin-top:18px;scroll-margin-top:140px}
 .sh{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;min-height:44px;margin-bottom:4px}
