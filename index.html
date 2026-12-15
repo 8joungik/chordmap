@@ -92,6 +92,22 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .fh .fold{font:inherit;color:inherit;padding:4px 0}
 .fh .fold[aria-expanded="false"]{color:var(--mute)}
 .fb[hidden]{display:none!important}
+.folds .mft{margin-left:auto;font-size:14px}
+.mfloat{position:fixed;right:16px;bottom:16px;z-index:30;width:400px;height:460px;min-width:260px;min-height:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);transition:opacity .15s}
+.mfloat[hidden]{display:none}
+.mfloat:hover,.mfloat.drag{opacity:1!important}
+.mfh{display:flex;align-items:center;gap:10px;padding:8px 10px 6px 14px;cursor:move;user-select:none;touch-action:none;border-bottom:1px solid var(--line)}
+.mfh b{font-size:14px}
+.mfo{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:var(--mute);cursor:default}
+.mfo input{width:80px}
+.mfx{border:0;background:none;font-size:22px;line-height:1;padding:2px 6px;cursor:pointer;color:var(--mute)}
+.mfx:hover{color:var(--ink)}
+.mfb{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px}
+.mfb .mh{gap:6px}
+.mfb .mh .seg button{padding:4px 8px;font-size:13px}
+.mfb .fig,.mfb .fig.tall,.mfb .fig.big{flex:1;height:auto;min-height:0;aspect-ratio:auto;max-height:none;margin-top:6px}
+.mapaway{color:var(--mute);font-size:14px;padding:12px 0}
+@media(max-width:600px){.mfloat{width:calc(100vw - 16px);height:340px;right:8px;bottom:8px}.folds .mft{margin-left:0}}
 #song.noframe .folds,#song.noframe .stick,#song.noframe .presets,#song.noframe #sheet~.tp,#song.noframe #sheet~p.small{display:none!important}
 .nofr{color:var(--mute);font-size:15px;padding:28px 0;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 @media(max-width:600px){
@@ -316,6 +332,7 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
   <div class="folds">
     <button class="fold" id="palT" aria-expanded="true" aria-controls="pal">코드표</button>
     <button class="fold" id="preT" aria-expanded="false" aria-controls="presets">진행 예시</button>
+    <label class="tog mft" for="mapF"><input type="checkbox" id="mapF">코드 지도 띄우기</label>
   </div>
   <div class="stick">
     <div class="pal" id="pal" aria-label="코드 팔레트"></div>
@@ -406,6 +423,10 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
   <div><h2 class="fh"><button class="fold" data-f="out">내보내기</button></h2><pre class="fb" data-fb="out" id="cp"></pre></div>
   <div class="acts fb" data-fb="out"><button class="btn" id="copyMd">리드시트 복사</button><button class="btn" id="copy">ChordPro 복사</button><button class="btn" id="mid">MIDI 파일 저장</button><button class="btn" id="print">악보 인쇄</button></div>
 </section>
+<div class="mfloat" id="mfloat" hidden role="dialog" aria-label="떠 있는 코드 지도">
+  <div class="mfh" id="mfh"><b>코드 지도</b><label class="mfo" for="mfo">진하기 <input type="range" id="mfo" min="30" max="100" step="5" value="85"></label><button class="mfx" id="mfx" aria-label="지도 닫기">×</button></div>
+  <div class="mfb" id="mfb"></div>
+</div>
 <script>
 {
 const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
@@ -1002,7 +1023,16 @@ var FOLD0={map:true,doors:false,ed:true,idea:true,why:true,midi:false,kb:true,ou
 function applyFolds(){const f=Object.assign({},FOLD0,S.folds);
   document.querySelectorAll('.fold[data-f]').forEach(b=>b.setAttribute('aria-expanded',String(!!f[b.dataset.f])));
   document.querySelectorAll('[data-fb]').forEach(el=>{el.hidden=!f[el.dataset.fb]})}
-function render(){
+/* floating map: move the map (with its view buttons) into a see-through panel over the chart */
+var mapHome=null;
+function placeMap(){const fl=$('mfloat'),mh=document.querySelector('.mh'),fg=$('fig'),on=!!S.mapFloat;
+  if(!mapHome){mapHome=document.createElement('p');mapHome.className='mapaway';mapHome.innerHTML='코드 지도가 화면 위에 떠 있어요. <button class="btn" id="mapBack">제자리로 돌리기</button>';fg.after(mapHome)}
+  if(on&&fg.parentNode!==$('mfb')){$('mfb').append(mh,fg)}
+  else if(!on&&fg.parentNode===$('mfb')){mapHome.before(mh,fg)}
+  mapHome.hidden=!on;fl.hidden=!on;$('mapF').checked=on;
+  const op=S.mapOp||85;fl.style.opacity=op/100;$('mfo').value=op;
+  if(S.mfPos){fl.style.left=Math.max(0,Math.min(S.mfPos[0],innerWidth-120))+'px';fl.style.top=Math.max(0,Math.min(S.mfPos[1],innerHeight-60))+'px';fl.style.right='auto';fl.style.bottom='auto'}}
+function render(){placeMap();
   fixCur();closePop();
   const it=cur(),c=it?chord(it):null,pi=prevIt(),pc=pi?chord(pi):null,mo=mapOff(),ev=curEv(),sx=px(slotIt()).id;
   VIEWS.forEach(([b,v])=>$(b).setAttribute('aria-pressed',S.view===v));
@@ -1057,6 +1087,15 @@ function modulate(k){if(playing)return;snap();const base=S.secs[0];
     {n:kl(S.key+k),kind:'mod',k,bars:base.bars.map(b=>b.map(it=>shiftIt(it,k))),lyr:[...base.lyr],org:[],same:null}];
   S.cs=1;S.cb=n-1;S.cj=0;render();const el=document.querySelector('.sec[data-sec="1"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
 $('palT').addEventListener('click',()=>{S.palOff=!S.palOff;render()});
+$('mapF').addEventListener('change',e=>{S.mapFloat=e.target.checked;render()});
+$('mfx').addEventListener('click',()=>{S.mapFloat=false;render()});
+document.addEventListener('click',e=>{if(e.target.closest('#mapBack')){S.mapFloat=false;render()}});
+$('mfo').addEventListener('input',e=>{S.mapOp=+e.target.value;$('mfloat').style.opacity=S.mapOp/100;save()});
+{let d=null;const fl=$('mfloat');
+  $('mfh').addEventListener('pointerdown',e=>{if(e.target.closest('input,button'))return;const r=fl.getBoundingClientRect();d=[e.clientX-r.left,e.clientY-r.top];fl.classList.add('drag');$('mfh').setPointerCapture(e.pointerId)});
+  $('mfh').addEventListener('pointermove',e=>{if(!d)return;const x=Math.min(Math.max(0,e.clientX-d[0]),innerWidth-80),y=Math.min(Math.max(0,e.clientY-d[1]),innerHeight-40);
+    fl.style.left=x+'px';fl.style.top=y+'px';fl.style.right='auto';fl.style.bottom='auto';S.mfPos=[Math.round(x),Math.round(y)]});
+  $('mfh').addEventListener('pointerup',()=>{if(d){d=null;fl.classList.remove('drag');save()}})}
 document.addEventListener('click',e=>{const b=e.target.closest('.fold[data-f]');if(!b)return;const k=b.dataset.f;S.folds=Object.assign({},FOLD0,S.folds);S.folds[k]=!S.folds[k];render()});
 $('preT').addEventListener('click',()=>{S.preOpen=!S.preOpen;render()});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)fillPreset(PRE[+b.dataset.p][1].split(' '))});
