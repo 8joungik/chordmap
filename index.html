@@ -84,6 +84,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .presets button:hover{border-bottom-color:var(--ink)}
 .presets b{font:600 13px Outfit,sans-serif;color:var(--mute);white-space:nowrap}
 .presets .more{display:none}
+#song.noframe .stick,#song.noframe .presets,#song.noframe #sheet~.tp,#song.noframe #sheet~p.small{display:none!important}
+.nofr{color:var(--mute);font-size:15px;padding:28px 0;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 @media(max-width:600px){
   .presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.presets button{flex-direction:column;gap:2px}
   .presets:not(.open) button[data-p]:nth-of-type(n+7){display:none}
@@ -540,7 +542,7 @@ const col=f=>`var(--${f})`;
 const onc=f=>f==='d'?'#1a1300':'#ffffff';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){try{localStorage.setItem('chordmap2',JSON.stringify(S))}catch(e){}}
-function snap(){hist.push(JSON.stringify([S.secs,S.cs,S.cb,S.cj]));if(hist.length>60)hist.shift()}
+function snap(){hist.push(JSON.stringify([S.secs,S.cs,S.cb,S.cj,S.cols,!!S.noFrame]));if(hist.length>60)hist.shift()}
 
 /* timeline of one section: events with start in eighth-note steps */
 function flat(si){const ev=[];let st=0;
@@ -938,7 +940,8 @@ function renderSheet(){
     h+='</div>';
     if(on)h+=lenHtml();
     h+='</div>'});
-  $('sheet').innerHTML=h;
+  $('song').classList.toggle('noframe',!!S.noFrame);
+  $('sheet').innerHTML=S.noFrame?'<p class="nofr">아직 틀이 없어요. 기본틀에서 크기를 고르거나 악보를 가져오면 마디가 생겨요.</p>':h;
 }
 function renderEd(){
   const it=cur(),c=it?chord(it):null,dis=!c||playing,o=it?px(it):{},bar=OB(S.cs).bars[S.cb],sx=px(slotIt()).id;
@@ -1059,7 +1062,7 @@ $('sheet').addEventListener('input',e=>{if(e.target.id==='sname'){S.secs[S.cs].n
 $('sheet').addEventListener('change',e=>{const t=e.target;if(t.id==='slink')link(t.value);else if(t.id==='sname'){if(!t.value.trim())S.secs[S.cs].n='섹션';render()}else if(t.id==='addN')addName=t.value});
 VIEWS.forEach(([b,v])=>$(b).addEventListener('click',()=>{S.view=v;render()}));
 $('play').addEventListener('click',play);
-$('undo').addEventListener('click',()=>{if(!hist.length||playing)return;const [secs,cs,cb,cj]=JSON.parse(hist.pop());S.secs=secs;S.cs=cs;S.cb=cb;S.cj=cj;render()});
+$('undo').addEventListener('click',()=>{if(!hist.length||playing)return;const [secs,cs,cb,cj,cols,nf]=JSON.parse(hist.pop());S.secs=secs;S.cs=cs;S.cb=cb;S.cj=cj;if(cols)S.cols=cols;S.noFrame=!!nf;render();if(!$('grid').hidden)renderGrid()});
 $('secClr').addEventListener('click',()=>{if(playing)return;snap();const o=OB(S.cs);o.bars=blank(o.bars.length);o.org=[];S.cb=0;S.cj=0;render()});
 $('split').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setSplit(+b.dataset.v)});
 $('hold').addEventListener('click',()=>setSlot('%'));
@@ -1077,16 +1080,21 @@ $('impGo').addEventListener('click',()=>importChart($('impTx').value));
 
 /* basic frame: one continuous chart of rows × bars */
 function frameFrom(rows){const nb=Math.min(128,rows.reduce((a,b)=>a+b,0));return[{n:'곡',bars:blank(nb),lyr:[],org:[],same:null}]}
-function applyFrame(rows,cols){if(playing||!rows.length)return;snap();S.cols=cols;S.palOff=false;S.secs=frameFrom(rows);S.cs=0;S.cb=0;S.cj=0;render();$('sheet').scrollIntoView({block:'start',behavior:'smooth'})}
+function applyFrame(rows,cols){if(playing||!rows.length)return;snap();S.cols=cols;S.palOff=false;S.noFrame=false;S.secs=frameFrom(rows);S.cs=0;S.cb=0;S.cj=0;render();$('sheet').scrollIntoView({block:'start',behavior:'smooth'})}
+/* the frame that is on now, as [bars per line, lines]; null when no frame is chosen */
+function curFrame(){if(S.noFrame)return null;return[S.cols,Math.max(1,Math.ceil(S.secs.reduce((a,s)=>a+s.bars.length,0)/S.cols))]}
+function clearFrame(){if(playing)return;snap();S.noFrame=true;S.secs=[{n:'곡',bars:blank(S.cols),lyr:[],org:[],same:null}];S.cs=0;S.cb=0;S.cj=0;render()}
 let gHov=null;
-function renderGrid(){const [c,r]=gHov||[S.cols,Math.max(1,Math.ceil(S.secs.reduce((a,s)=>a+s.bars.length,0)/S.cols))];
+function renderGrid(){const [c,r]=gHov||curFrame()||[0,0];
   if(!$('gp').children.length)$('gp').innerHTML=Array.from({length:64},(_,i)=>`<button data-c="${i%8+1}" data-r="${Math.floor(i/8)+1}" aria-label="한 줄 ${i%8+1}마디, ${Math.floor(i/8)+1}줄"></button>`).join('');
   for(const b of $('gp').children){const x=+b.dataset.c,y=+b.dataset.r;b.classList.toggle('on',x<=c&&y<=r);b.classList.remove('sb')}
-  $('gSize').textContent=`${c} × ${r}`;$('gInfo').textContent=`${c*r}마디 · 한 줄에 ${c}마디씩 ${r}줄`}
+  if(!c){$('gSize').textContent='틀 없음';$('gInfo').textContent='칸을 누르면 그 크기로 마디가 생겨요';return}
+  const f=curFrame();
+  $('gSize').textContent=`${c} × ${r}`;$('gInfo').textContent=`${c*r}마디 · 한 줄에 ${c}마디씩 ${r}줄`+(f&&f[0]===c&&f[1]===r?' · 지금 켜진 틀, 다시 누르면 꺼져요':'')}
 $('gridT').addEventListener('click',()=>{panel('grid');gHov=null;renderGrid()});
 $('gp').addEventListener('pointerover',e=>{const b=e.target.closest('[data-c]');if(b){gHov=[+b.dataset.c,+b.dataset.r];renderGrid()}});
 $('gp').addEventListener('pointerleave',()=>{gHov=null;renderGrid()});
-$('gp').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c,r=+b.dataset.r;gHov=null;applyFrame(Array(r).fill(c),c);renderGrid()});
+$('gp').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c,r=+b.dataset.r,f=curFrame();gHov=null;if(f&&f[0]===c&&f[1]===r)clearFrame();else applyFrame(Array(r).fill(c),c);renderGrid()});
 
 /* score image: find bar lines and count bars per line */
 function otsu(g){const h=new Array(256).fill(0);g.forEach(v=>h[v]++);let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];
@@ -1293,7 +1301,7 @@ function importChart(txt){
     return{n:s.n,bars:bs,lyr,org,same:null}});
   S.secs.forEach(normSec);oneSec();S.cs=0;S.cb=0;S.cj=0;
   /* a chart that came with its chords needs no chord table on top */
-  S.palOff=S.secs.some(s=>s.bars.some(b=>b.some(isC)));syncCtl();render();
+  S.palOff=S.secs.some(s=>s.bars.some(b=>b.some(isC)));S.noFrame=false;syncCtl();render();
   msg(`섹션 ${S.secs.length}개, ${bars}마디를 불러왔어요. 키는 ${kl(S.key)}로 잡았어요.${miss?` 지도에 없는 코드 ${miss}개는 이름만 회색으로 남겼어요.`:''}`);
 }
 
