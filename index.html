@@ -92,7 +92,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .fh .fold{font:inherit;color:inherit;padding:4px 0}
 .fh .fold[aria-expanded="false"]{color:var(--mute)}
 .fb[hidden]{display:none!important}
-.folds .mft{margin-left:auto;font-size:14px}
+.folds .mft{margin-left:auto;font-size:14px;font-weight:600;background:var(--t);border-color:var(--t);color:#fff}
+.folds .mft:hover{filter:brightness(1.08)}
+.folds .mft input{accent-color:#fff}
+.folds .mft:has(input:checked){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.folds .mft:has(input:focus-visible){outline:2px solid var(--t);outline-offset:2px}
 .mfloat{position:fixed;right:16px;bottom:16px;z-index:30;width:400px;height:460px;min-width:260px;min-height:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);transition:opacity .15s}
 .mfloat[hidden]{display:none}
 .mfloat:hover,.mfloat.drag{opacity:1!important}
