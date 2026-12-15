@@ -89,6 +89,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .fold[aria-expanded="true"]::before{transform:rotate(45deg) translate(-2px,-2px)}
 .fold[aria-expanded="false"]{color:var(--mute)}
 .stick{margin-top:2px}
+.fh .fold{font:inherit;color:inherit;padding:4px 0}
+.fh .fold[aria-expanded="false"]{color:var(--mute)}
+.fb[hidden]{display:none!important}
 #song.noframe .folds,#song.noframe .stick,#song.noframe .presets,#song.noframe #sheet~.tp,#song.noframe #sheet~p.small{display:none!important}
 .nofr{color:var(--mute);font-size:15px;padding:28px 0;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 @media(max-width:600px){
@@ -333,12 +336,15 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
 </section>
 <main class="wrap stage">
   <div>
+    <h2 class="fh"><button class="fold" data-f="map">코드 지도</button></h2>
+    <div class="fb" data-fb="map">
     <div class="mh">
       <div class="seg" role="group" aria-label="지도 보기"><button id="vRad" aria-pressed="true">방사형</button><button id="vFlow" aria-pressed="false">흐름</button><button id="vStar" aria-pressed="false">12키</button><button id="vRing" aria-pressed="false">고리</button></div>
       <span id="mk"></span>
     </div>
     <div class="fig" id="fig"><svg id="map" role="img" aria-label="코드 지도"></svg></div>
     <p class="small" id="vHint"></p>
+    </div>
     <div class="doors" id="doors"></div>
   </div>
   <aside class="side">
@@ -353,7 +359,8 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
 </main>
 <section class="wrap work">
   <div>
-    <h2>고른 칸 다듬기</h2>
+    <h2 class="fh"><button class="fold" data-f="ed">고른 칸 다듬기</button></h2>
+    <div class="fb" data-fb="ed">
     <div id="edName"></div>
     <div id="edWhere"></div>
     <div class="row"><span>마디 나누기</span><div class="seg sm" id="split" role="group" aria-label="마디 나누기"></div></div>
@@ -361,16 +368,18 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
     <div class="row"><span>색채</span><div class="seg sm" id="ext" role="group" aria-label="색채"></div></div>
     <div class="row"><span>베이스</span><div class="seg sm" id="inv" role="group" aria-label="전위"></div></div>
     <div class="row"><span>가사</span><input type="text" id="lyr" maxlength="60" aria-label="이 마디 가사" placeholder="이 마디에 들어갈 가사"></div>
-    <h2 style="margin-top:24px">편곡 아이디어</h2>
-    <div class="next" id="ideas"></div>
+    </div>
+    <h2 class="fh" style="margin-top:24px"><button class="fold" data-f="idea">편곡 아이디어</button></h2>
+    <div class="fb" data-fb="idea"><div class="next" id="ideas"></div></div>
   </div>
   <div class="why">
-    <h2>왜 어울릴까요</h2>
-    <div id="why"></div>
+    <h2 class="fh"><button class="fold" data-f="why">왜 어울릴까요</button></h2>
+    <div class="fb" data-fb="why"><div id="why"></div></div>
   </div>
 </section>
 <section class="wrap midi">
-  <h2>MIDI 건반·DAW 연결</h2>
+  <h2 class="fh"><button class="fold" data-f="midi">MIDI 건반·DAW 연결</button></h2>
+  <div class="fb" data-fb="midi">
   <div class="tp">
     <button class="btn pri" id="mConn">MIDI 연결</button>
     <label class="bpm" for="mIn">입력 <select id="mIn" disabled><option value="">모든 입력</option></select></label>
@@ -382,16 +391,20 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
   </div>
   <p id="mLive">건반으로 코드를 쳐 보세요</p>
   <p class="small" id="mStat">PC의 크롬이나 엣지에서 MIDI 건반을 연결하고 버튼을 누르세요. DAW로 보낼 때는 Windows는 loopMIDI, Mac은 IAC 드라이버를 출력으로 고르면 돼요. 내장 소리 끄기는 출력 장치를 골랐을 때만 적용돼요.</p>
+  </div>
 </section>
 <section class="wrap kb">
+  <h2 class="fh"><button class="fold" data-f="kb">건반</button></h2>
+  <div class="fb" data-fb="kb">
   <div class="kbcap"><span id="kbt"></span><label class="tog" for="find"><input type="checkbox" id="find">건반으로 코드 찾기</label></div>
   <p id="fRes"></p>
   <div class="piano" id="piano"></div>
   <p class="small">색칠된 건반은 코드톤, 점은 지금 키의 스케일 음이에요. 멜로디로 흥얼거리기 좋은 음이에요.</p>
+  </div>
 </section>
 <section class="wrap out">
-  <div><h2>내보내기</h2><pre id="cp"></pre></div>
-  <div class="acts"><button class="btn" id="copyMd">리드시트 복사</button><button class="btn" id="copy">ChordPro 복사</button><button class="btn" id="mid">MIDI 파일 저장</button><button class="btn" id="print">악보 인쇄</button></div>
+  <div><h2 class="fh"><button class="fold" data-f="out">내보내기</button></h2><pre class="fb" data-fb="out" id="cp"></pre></div>
+  <div class="acts fb" data-fb="out"><button class="btn" id="copyMd">리드시트 복사</button><button class="btn" id="copy">ChordPro 복사</button><button class="btn" id="mid">MIDI 파일 저장</button><button class="btn" id="print">악보 인쇄</button></div>
 </section>
 <script>
 {
@@ -984,6 +997,11 @@ function sheetMd(){
       out.push('')}
     return out.join('\n')}).join('\n');
 }
+/* folding parts: true means open; parts used less often start folded */
+var FOLD0={map:true,doors:false,ed:true,idea:true,why:true,midi:false,kb:true,out:false};
+function applyFolds(){const f=Object.assign({},FOLD0,S.folds);
+  document.querySelectorAll('.fold[data-f]').forEach(b=>b.setAttribute('aria-expanded',String(!!f[b.dataset.f])));
+  document.querySelectorAll('[data-fb]').forEach(el=>{el.hidden=!f[el.dataset.fb]})}
 function render(){
   fixCur();closePop();
   const it=cur(),c=it?chord(it):null,pi=prevIt(),pc=pi?chord(pi):null,mo=mapOff(),ev=curEv(),sx=px(slotIt()).id;
@@ -995,13 +1013,13 @@ function render(){
   /* modulation doors: the original chart stays, a copy in the new key is drawn below it */
   const home=kl(S.key),hn=tname(S.key),modK=S.secs.find(s=>s.kind==='mod'),
     door=(k,title,sub,tip)=>`<button class="door${modK&&modK.k===k?' home':''}" data-k="${k}" title="${esc(tip)}"><b>${esc(title)}</b><small>${esc(sub)}</small></button>`;
-  let d=`<h3>전조 문</h3><p>지금 곡은 <b>${esc(home)}</b>예요. 전조는 곡 중간에 키를 옮기는 거예요. 한 키로만 계속 가면 귀가 익숙해져 밋밋해지는데, 키를 옮기면 같은 멜로디도 새로 들려요. 버튼을 누르면 ${esc(hn)} 악보는 그대로 두고, 그 아래에 점선으로 된 넘어가는 줄 하나와 새 키로 옮긴 같은 악보를 한 벌 더 그려요. 넘어가는 줄 마지막 마디에는 새 키로 끌어당기는 V7이 들어가요.</p>`;
+  let d=`<h3 class="fh"><button class="fold" data-f="doors">전조 문</button></h3><div class="fb" data-fb="doors"><p>지금 곡은 <b>${esc(home)}</b>예요. 전조는 곡 중간에 키를 옮기는 거예요. 한 키로만 계속 가면 귀가 익숙해져 밋밋해지는데, 키를 옮기면 같은 멜로디도 새로 들려요. 버튼을 누르면 ${esc(hn)} 악보는 그대로 두고, 그 아래에 점선으로 된 넘어가는 줄 하나와 새 키로 옮긴 같은 악보를 한 벌 더 그려요. 넘어가는 줄 마지막 마디에는 새 키로 끌어당기는 V7이 들어가요.</p>`;
   d+=`<span class="dg">마지막 후렴을 한 단계 올리기</span><p>곡 끝에서 후렴을 한 번 더 부를 때 ${esc(hn)}보다 반음이나 온음 높은 키로 올리면 클라이맥스가 살아나요. 발라드, K-팝, 워십에서 가장 많이 써요.</p>`+
     [[1,'반음'],[2,'온음']].map(([k,w])=>door(k,`${kl(S.key+k)}로 ${w} 올리기`,`넘어가는 코드 ${chord(itm('V',k)).name} · ${chord(itm('V',k)).name}은 ${tname(S.key+k)}의 V7`,`${hn}보다 ${w} 위`)).join('');
   d+=`<span class="dg">${esc(hn)}와 가까운 키로 옮기기</span><p>${esc(home)}와 코드를 많이 나눠 쓰는 키라서 귀에 거슬리지 않게 넘어가요. 2절이나 브리지부터 분위기를 바꿀 때 좋아요.</p>`+
     [[5,'IV','버금딸림조, 가장 부드럽게 넘어가요'],[7,'V','딸림조, 한 계단 올라선 듯 밝아져요']].map(([k,r,t])=>door(k,`${kl(S.key+k)}로`,`넘어가는 코드 ${chord(itm('V',k)).name} · ${hn}의 ${r} 키`,t)).join('');
   if(modK)d+=`<p style="margin-top:8px">지금 아래에 ${esc(kl(S.key+modK.k))}로 옮긴 악보가 있어요.</p><button class="btn" data-k="0">전조 지우기</button>`;
-  $('doors').innerHTML=d;
+  $('doors').innerHTML=d+'</div>';
   const sk=S.secs[S.cs],where=(sk.kind==='gap'?'넘어가는 줄 ':sk.kind==='mod'?kl(S.key+sk.k)+' 악보 ':'')+`${S.cb+1}번째 마디`;
   $('now').innerHTML=`<div class="nl">지금 고른 칸 · ${esc(where)}</div>`+(c?`<div class="big">${esc(c.name)}</div><div class="meta" style="--c:${col(c.f)}"><i>${esc(c.lab)}</i> · ${FNAME[c.f]} · ${esc(kl(c.k))} · ${ev?ev.beats:S.ts}박</div><div class="notes">구성음 ${c.pcs.map((p,i)=>c.q==='o'&&i===3?FL[p]:c.nn(p)).join(' · ')}</div>`+
       (c.off?`<div class="notes">처음 키 ${esc(kl(S.key))}가 아니라 ${esc(kl(c.k))} 안에서 ${esc(c.lab)} 자리의 코드예요.${sk.kind==='gap'&&c.id==='V'?` ${esc(kl(c.k))}의 V7이라 다음 줄의 ${esc(tname(c.k))}로 끌어당겨요.`:''}</div>`:'')
@@ -1013,7 +1031,7 @@ function render(){
   $('next').innerHTML=L1.length?L1.map(s=>{const n=chord(s.it);return`<button class="${s.door?'dr':''}" data-it="${esc(s.it)}" style="--c:${col(n.f)}" ${playing?'disabled':''}><span class="dot"></span><span class="cn">${esc(n.name)}<small>${esc(n.lab)}</small></span><span class="fe">${esc(s.fe)}</span></button>`}).join('')
     :'<p class="empty">이 단계에는 추천이 없어요. 다른 단계를 눌러 보세요.</p>';
   $('presets').innerHTML='<span class="lbl">고른 마디부터 채우기</span>'+PRE.map(([n,p],i)=>`<button data-p="${i}" ${playing?'disabled':''}>${esc(n)}<b>${esc(p.split(' ').map(x=>L(px(x).id)).join('–'))}</b></button>`).join('');
-  $('cp').textContent=chordPro();
+  $('cp').textContent=chordPro();applyFolds();
   $('undo').disabled=!hist.length||playing;$('secClr').disabled=playing;
   $('sheet').style.setProperty('--cols',S.cols);$('sheet').style.setProperty('--colsm',Math.min(4,S.cols));
   document.querySelector('.stick').style.display=S.palOff?'none':'';$('presets').style.display=S.preOpen?'':'none';
@@ -1039,6 +1057,7 @@ function modulate(k){if(playing)return;snap();const base=S.secs[0];
     {n:kl(S.key+k),kind:'mod',k,bars:base.bars.map(b=>b.map(it=>shiftIt(it,k))),lyr:[...base.lyr],org:[],same:null}];
   S.cs=1;S.cb=n-1;S.cj=0;render();const el=document.querySelector('.sec[data-sec="1"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
 $('palT').addEventListener('click',()=>{S.palOff=!S.palOff;render()});
+document.addEventListener('click',e=>{const b=e.target.closest('.fold[data-f]');if(!b)return;const k=b.dataset.f;S.folds=Object.assign({},FOLD0,S.folds);S.folds[k]=!S.folds[k];render()});
 $('preT').addEventListener('click',()=>{S.preOpen=!S.preOpen;render()});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)fillPreset(PRE[+b.dataset.p][1].split(' '))});
 const scrollSec=()=>{const el=document.querySelector(`.sec[data-sec="${S.cs}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})};
