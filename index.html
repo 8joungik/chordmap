@@ -153,6 +153,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .bar{box-shadow:inset 1.5px 0 var(--bl),1.5px 0 var(--bl);padding:3px 5px 5px 7px;display:flex;flex-direction:column;gap:1px;min-height:62px}
 .bar.fin{box-shadow:inset 1.5px 0 var(--bl),3.5px 0 var(--ink)}
 .bar.cur{background:var(--panel)}
+.bar{position:relative}
+.bar.rs{padding-left:17px}.bar.re{padding-right:15px}.bar.vn{padding-top:19px}
+.rpS,.rpE{position:absolute;top:6px;bottom:6px;width:10px;pointer-events:none;
+  background:radial-gradient(circle,var(--ink) 2.2px,transparent 2.8px) 50% 38%/7px 7px no-repeat,radial-gradient(circle,var(--ink) 2.2px,transparent 2.8px) 50% 62%/7px 7px no-repeat}
+.rpS{left:0;border-left:4px solid var(--ink);margin-left:-1px;background-position:right 0 top 38%,right 0 top 62%}
+.rpE{right:0;border-right:4px solid var(--ink);margin-right:-1px;background-position:left 0 top 38%,left 0 top 62%}
+.vol{position:absolute;top:3px;left:3px;right:30%;height:13px;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink);font:600 11px/1 Outfit,sans-serif;padding:2px 0 0 4px;pointer-events:none}
+.vol.vc{left:0;border-left:0}
+.rph{margin:2px 0 0}
 .slots{display:flex;gap:2px}
 .sl{flex:1 1 0;min-width:0;height:34px;border:0;border-radius:6px;background:none;cursor:pointer;padding:0 5px;text-align:left;font:600 16px Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 -3px color-mix(in srgb,var(--c) 75%,transparent)}
 .sl.on{position:relative;padding-right:26px}
@@ -553,6 +562,9 @@ function normSec(s){
   s.n=String(s.n||'벌스').slice(0,14);
   s.lyr=Array.isArray(s.lyr)?s.lyr.map(x=>String(x||'').slice(0,60)):[];
   s.org=Array.isArray(s.org)?s.org.map(x=>String(x||'')):[];
+  /* repeat marks per bar: s = |: starts here, e = :| ends here, n = 1st or 2nd ending */
+  s.rp=Array.isArray(s.rp)?s.rp.slice(0,s.bars.length).map(r=>r&&typeof r==='object'&&(r.s||r.e||r.n)?{s:!!r.s,e:!!r.e,n:r.n===1||r.n===2?r.n:0}:0):[];
+  s.ly2=Array.isArray(s.ly2)?s.ly2.map(x=>String(x||'').slice(0,60)):[];
   delete s.mel;
   if(!Number.isInteger(s.same))s.same=null}
 if(legacy)S.secs=legacy.map(s=>({n:s.n||'벌스',bars:pack((s.prog||[]).filter(isC)),lyr:[],org:[],same:null}));
@@ -560,9 +572,9 @@ if(!Array.isArray(S.secs)||!S.secs.length){S.secs=[{n:'곡',bars:blank(16),lyr:[
 S.secs.forEach(normSec);
 S.secs.forEach((s,i)=>{if(s.same!=null&&!(s.same!==i&&S.secs[s.same]&&S.secs[s.same].same==null))s.same=null});
 /* the song is one continuous chart, no verse/chorus split */
-function oneSec(){if(S.secs.some(s=>s.kind))return;if(S.secs.length<=1){if(S.secs[0]){S.secs[0].same=null;S.secs[0].n='곡'}return}const bars=[],lyr=[],org=[];
-  S.secs.forEach(s=>{const o=s.same!=null&&S.secs[s.same]?S.secs[s.same]:s;o.bars.forEach((b,i)=>{bars.push(clone(b));lyr.push(s.lyr[i]||'');org.push(o.org[i]||'')})});
-  S.secs=[{n:'곡',bars:bars.slice(0,128),lyr:lyr.slice(0,128),org:org.slice(0,128),same:null}];S.cs=0}
+function oneSec(){if(S.secs.some(s=>s.kind))return;if(S.secs.length<=1){if(S.secs[0]){S.secs[0].same=null;S.secs[0].n='곡'}return}const bars=[],lyr=[],org=[],rp=[],ly2=[];
+  S.secs.forEach(s=>{const o=s.same!=null&&S.secs[s.same]?S.secs[s.same]:s;o.bars.forEach((b,i)=>{bars.push(clone(b));lyr.push(s.lyr[i]||'');org.push(o.org[i]||'');rp.push((o.rp&&o.rp[i])||0);ly2.push((s.ly2&&s.ly2[i])||'')})});
+  S.secs=[{n:'곡',bars:bars.slice(0,128),lyr:lyr.slice(0,128),org:org.slice(0,128),rp:rp.slice(0,128),ly2:ly2.slice(0,128),same:null}];S.cs=0}
 oneSec();
 const hist=[];
 const own=si=>{const s=S.secs[si];return s&&s.same!=null&&S.secs[s.same]&&S.secs[s.same].same==null?s.same:si};
@@ -615,6 +627,31 @@ function flat(si){const ev=[];let st=0;
   OB(si).bars.forEach((bar,b)=>{const bb=slotBeats(bar.length);bar.forEach((it,j)=>{const d=bb[j],l=ev[ev.length-1];
     if(px(it).id==='%'&&l)l.beats+=d;else ev.push({it:isC(it)?it:'_',b,j,st,beats:d});st+=d*2})});
   return ev}
+/* repeat marks */
+function rpOf(o,b){return(o.rp&&o.rp[b])||{}}
+function setRp(k){if(playing)return;const o=OB(S.cs);snap();o.rp=o.rp||[];const r=Object.assign({s:false,e:false,n:0},o.rp[S.cb]||{});
+  if(k==='s')r.s=!r.s;else if(k==='e')r.e=!r.e;else if(k==='1'||k==='2')r.n=r.n===+k?0:+k;else{r.s=false;r.e=false;r.n=0}
+  o.rp[S.cb]=r.s||r.e||r.n?r:0;render()}
+/* bar order with repeats: back to the last |: once at a :|, 1st ending only the first time, 2nd ending only the second */
+function rpOrder(o){const n=o.bars.length,out=[];let i=0,start=0,pass=1,inEnd=false,g=0;
+  while(i<n&&g++<4096){const r=rpOf(o,i);
+    if(!r.n&&inEnd){pass=1;inEnd=false}
+    if(r.s&&!(pass===2&&i===start)){start=i;pass=1}
+    if(r.n){if(r.n!==pass){i++;continue}inEnd=true}
+    out.push(i);
+    if(r.e&&pass===1){pass=2;i=start;inEnd=false;continue}
+    if(r.e&&!r.n)pass=1;
+    i++}
+  return out}
+/* timeline in playing order (repeats followed) */
+function flatPlay(si){const o=OB(si),ord=rpOrder(o),ev=[];let st=0;
+  ord.forEach(b=>{const bar=o.bars[b],bb=slotBeats(bar.length);bar.forEach((it,j)=>{const d=bb[j],l=ev[ev.length-1];
+    if(px(it).id==='%'&&l)l.beats+=d;else ev.push({it:isC(it)?it:'_',b,j,st,beats:d});st+=d*2})});
+  ev.len=st;return ev}
+window.chordMapOrder=()=>rpOrder(OB(S.cs));
+function repHtml(){const r=rpOf(OB(S.cs),S.cb),d=playing?'disabled':'',any=r.s||r.e||r.n;
+  return`<div class="len rpw"><span>도돌이 · ${S.cb+1}번째 마디</span><span class="seg sm"><button data-rp="s" aria-pressed="${!!r.s}" ${d}>|: 여기서 시작</button><button data-rp="e" aria-pressed="${!!r.e}" ${d}>:| 여기서 끝</button><button data-rp="1" aria-pressed="${r.n===1}" ${d}>1번 끝</button><button data-rp="2" aria-pressed="${r.n===2}" ${d}>2번 끝</button></span>${any?`<button class="btn" data-rp="x" ${d}>표시 지우기</button>`:''}</div>
+  <p class="small rph">마디를 고르고 누르세요. :| 에서 |: 로 한 번 돌아가 다시 연주해요. 1번 끝은 처음에만, 2번 끝은 돌아온 뒤에만 연주해요.</p>`}
 function slotSt(b,j){const bars=OB(S.cs).bars;return b*S.ts*2+slotBeats(bars[b].length).slice(0,j).reduce((a,x)=>a+x,0)*2}
 const slotIt=()=>OB(S.cs).bars[S.cb][S.cj];
 const cur=()=>{const it=slotIt();return isC(it)?it:null};
@@ -686,9 +723,10 @@ function stop(){panic();playing=false;clearTimeout(timer);uiT.forEach(clearTimeo
 function play(){
   if(playing){stop();return}save();
   const order=S.scope==='song'?S.secs.map((_,i)=>i):[S.cs],Ls=[];
-  order.forEach(si=>{const ev=flat(si);ev.forEach(e=>Ls.push({si,e,ev}))});
+  order.forEach(si=>{const ev=flatPlay(si);ev.forEach(e=>Ls.push({si,e,ev}))});
   if(!Ls.some(x=>isC(x.e.it)))return;
-  const here=slotSt(S.cb,S.cj);let step=Ls.findIndex(x=>x.si===S.cs&&x.e.st+x.e.beats*2>here);if(step<0)step=0;
+  /* start at the first time the chosen slot comes up */
+  let step=Ls.findIndex(x=>x.si===S.cs&&x.e.b===S.cb&&x.e.j>=S.cj);if(step<0)step=Ls.findIndex(x=>x.si===S.cs&&x.e.b>=S.cb);if(step<0)step=0;
   const a=ac();playing=true;$('play').textContent='■ 정지';let t=a.currentTime+.1,beatN=0;
   const tick=()=>{if(!playing)return;const n=Ls.length;if(!S.loop&&step>=n){stop();return}
     const {si,e,ev}=Ls[step%n],b=60/S.bpm;
@@ -1002,9 +1040,10 @@ function renderSheet(){
         const cls=['sl',gw===1&&S.ts>2&&'b1',onj&&'on',he&&'emp',x.id==='%'&&!he&&'hold',isRest(it)&&'rest',x.id==='_'&&(x.raw?'unk':'emp'),c&&x.opt&&'opt'].filter(Boolean).join(' ');
         return`<button class="${cls}" data-s="${si}" data-b="${b}" data-j="${j}" style="--c:${c?col(c.f):'transparent'};flex-grow:${gw}"${c?` title="${esc(c.name)} · ${gw}박"`:''} aria-label="${b+1}번째 마디${bar.length>1?` ${j+1}번째 칸`:''}: ${esc(c?c.name:isRest(it)?'쉼':x.id==='%'?'앞 코드 유지':'빈 칸')}">${esc(t)}${onj&&!playing?'<i class="dd" data-dd="1" title="이 자리에 올 코드 추천">▾</i>':''}</button>`}).join('');
       const org=o.org[b],bo=[mk,org?'원래 '+org:''].filter(Boolean).join(' · ');
-      h+=`<div class="bar${cb?' cur':''}${b===nb-1?' fin':''}"><div class="slots">${sl}</div>${bo?`<div class="bo">${esc(bo)}</div>`:''}<div class="bl">${esc(s.lyr[b]||'')}</div></div>`});
+      const rp=rpOf(o,b),l2=s.ly2&&s.ly2[b],vfirst=rp.n&&(b===0||rpOf(o,b-1).n!==rp.n||rpOf(o,b-1).e||b%Math.max(1,S.cols)===0);
+      h+=`<div class="bar${cb?' cur':''}${b===nb-1?' fin':''}${rp.s?' rs':''}${rp.e?' re':''}${rp.n?' vn':''}">${rp.s?'<i class="rpS" aria-label="도돌이 시작"></i>':''}${rp.e?'<i class="rpE" aria-label="도돌이 끝"></i>':''}${rp.n?`<span class="vol${vfirst?'':' vc'}">${vfirst?rp.n+'.':''}</span>`:''}<div class="slots">${sl}</div>${bo?`<div class="bo">${esc(bo)}</div>`:''}<div class="bl">${esc(s.lyr[b]||'')}${l2?`<br>${esc(l2)}`:''}</div></div>`});
     h+='</div>';
-    if(on)h+=lenHtml();
+    if(on)h+=lenHtml()+repHtml();
     h+='</div>'});
   $('song').classList.toggle('noframe',!!S.noFrame);
   $('sheet').innerHTML=S.noFrame?'<p class="nofr">아직 틀이 없어요. 기본틀에서 크기를 고르거나 악보를 가져오면 마디가 생겨요.</p>':h;
@@ -1027,7 +1066,7 @@ function renderEd(){
 const ascii=s=>s.replace(/♯/g,'#').replace(/♭/g,'b');
 function cpSec(si){const o=OB(si),s=S.secs[si],rows=[];let row=[];
   o.bars.forEach((bar,b)=>{let t=bar.map(it=>{const x=px(it);if(isRest(it))return'[N.C.]';if(x.id==='%')return bar.length>1?'/':'%';if(x.id==='_')return x.raw?'['+ascii(x.raw)+']':(bar.length>1?'/':'');const n=ascii(chord(it).name);return'['+(x.opt?'('+n+')':n)+']'}).filter(Boolean).join(' ');
-    const ly=s.lyr[b];if(ly)t+=(t?' ':'')+ly.replace(/[|[\]]/g,' ');row.push(t||' ');if(row.length===4){rows.push('| '+row.join(' | ')+' |');row=[]}});
+    const ly=s.lyr[b];if(ly)t+=(t?' ':'')+ly.replace(/[|[\]]/g,' ');const r=rpOf(o,b);t=(r.s?': ':'')+(r.n?r.n+'. ':'')+t+(r.e?' :':'');row.push(t||' ');if(row.length===4){rows.push('| '+row.join(' | ')+' |');row=[]}});
   if(row.length)rows.push('| '+row.join(' | ')+' |');return rows.join('\n')}
 const keyTxt=()=>ascii(tname(S.key))+(MODES[S.mode]||MODES.maj)[2];
 function chordPro(){
@@ -1037,7 +1076,7 @@ function chordPro(){
 function sheetMd(){
   return`# 코드 지도 리드시트\n\n키 ${keyTxt()} · ${S.ts}/4 · 템포 ${S.bpm}\n`+S.secs.map((s,si)=>{const o=OB(si),out=['','## '+s.n,''];
     for(let b=0;b<o.bars.length;b+=4){const R=[];for(let x=b;x<Math.min(b+4,o.bars.length);x++)R.push(x);
-      out.push('| 코드 | '+R.map(x=>{const t=slotsTxt(o,x,true);return t?'**'+t+'**':' '}).join(' | ')+' |','|---|'+R.map(()=>'---').join('|')+'|');
+      out.push('| 코드 | '+R.map(x=>{const t=slotsTxt(o,x,true),r=rpOf(o,x);return(r.s?'𝄆 ':'')+(r.n?r.n+'. ':'')+(t?'**'+t+'**':' ')+(r.e?' 𝄇':'')}).join(' | ')+' |','|---|'+R.map(()=>'---').join('|')+'|');
       if(R.some(x=>o.org[x]))out.push('| 원래 코드 | '+R.map(x=>o.org[x]||'-').join(' | ')+' |');
       if(R.some(x=>s.lyr[x]))out.push('| 가사 | '+R.map(x=>(s.lyr[x]||' ').replace(/\|/g,'/')).join(' | ')+' |');
       out.push('')}
@@ -1109,7 +1148,7 @@ function modulate(k){if(playing)return;snap();const base=S.secs[0];
   if(!k){S.secs=[base];S.cs=0;S.cb=0;S.cj=0;render();return}
   const n=Math.max(1,S.cols),gap=blank(n);gap[n-1]=[itm('V',k)];
   S.secs=[base,{n:'넘어가는 줄',kind:'gap',k,bars:gap,lyr:[],org:[],same:null},
-    {n:kl(S.key+k),kind:'mod',k,bars:base.bars.map(b=>b.map(it=>shiftIt(it,k))),lyr:[...base.lyr],org:[],same:null}];
+    {n:kl(S.key+k),kind:'mod',k,bars:base.bars.map(b=>b.map(it=>shiftIt(it,k))),lyr:[...base.lyr],ly2:[...(base.ly2||[])],rp:clone(base.rp||[]),org:[],same:null}];
   S.cs=1;S.cb=n-1;S.cj=0;render();const el=document.querySelector('.sec[data-sec="1"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
 $('palT').addEventListener('click',()=>{S.palOff=!S.palOff;render()});
 $('mapF').addEventListener('change',e=>{S.mapFloat=e.target.checked;render()});
@@ -1146,6 +1185,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closePo
 $('sheet').addEventListener('click',e=>{if(playing)return;const t=e.target;
   if(t.closest('.dd')){if(pop.hidden)openPop();else closePop();return}
   const ib=t.closest('[data-it]');if(ib){put([ib.dataset.it]);return}
+  const rb=t.closest('[data-rp]');if(rb){setRp(rb.dataset.rp);return}
   const lb=t.closest('[data-len]');if(lb){const n=+lb.dataset.len,it=slotIt();if(n>0)S.len=n;else S.len=0;if(n>0&&(isC(it)||isRest(it)))setLen(n);else render();return}
   const sl=t.closest('.sl');if(sl){S.cs=+sl.dataset.s;S.cb=+sl.dataset.b;S.cj=+sl.dataset.j;audition([slotIt()]);render();const n=document.querySelector('.sl.on');if(n)n.focus();return}
   const pk=t.closest('[data-pick]');if(pk){S.cs=+pk.dataset.pick;S.cb=0;S.cj=0;render();return}
@@ -1157,7 +1197,7 @@ $('sheet').addEventListener('change',e=>{const t=e.target;if(t.id==='slink')link
 VIEWS.forEach(([b,v])=>$(b).addEventListener('click',()=>{S.view=v;render()}));
 $('play').addEventListener('click',play);
 $('undo').addEventListener('click',()=>{if(!hist.length||playing)return;const [secs,cs,cb,cj,cols,nf]=JSON.parse(hist.pop());S.secs=secs;S.cs=cs;S.cb=cb;S.cj=cj;if(cols)S.cols=cols;S.noFrame=!!nf;render();if(!$('grid').hidden)renderGrid()});
-$('secClr').addEventListener('click',()=>{if(playing)return;snap();const o=OB(S.cs);o.bars=blank(o.bars.length);o.org=[];S.cb=0;S.cj=0;render()});
+$('secClr').addEventListener('click',()=>{if(playing)return;snap();const o=OB(S.cs);o.bars=blank(o.bars.length);o.org=[];o.rp=[];S.cb=0;S.cj=0;render()});
 $('split').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setSplit(+b.dataset.v)});
 $('hold').addEventListener('click',()=>setSlot('%'));
 $('clrSlot').addEventListener('click',()=>setSlot('_'));
@@ -1407,29 +1447,10 @@ function parseChart(txt){
     if(toks.length&&toks.every(isTok)){need();last=toks.map(t=>({slots:[t==='/'?'%':t],lyr:'',org:''}));cur.bars.push(...last);continue}
     if(last&&last[0])last[0].lyr=last[0].lyr?last[0].lyr+' '+l:l;
   }
-  /* unfold repeats; a repeat that is the whole section becomes two sections (verse 1, verse 2) */
-  const out=[];
-  secs.filter(s=>s.bars.length).forEach(s=>{const u=unfold(s.bars);
-    if(u.length===1){out.push({n:s.n,bars:u[0]});return}
-    const m=s.n.match(/^(.*?)\s*(\d+)$/),base=m?m[1]:s.n,n0=m?+m[2]:1;
-    u.forEach((bars,i)=>out.push({n:(base+' '+(n0+i)).slice(0,14),bars}))});
+  /* repeats stay as marks on the bars (|: :| and endings); playback follows them */
+  const out=secs.filter(s=>s.bars.length).map(s=>({n:s.n,bars:s.bars}));
   return{secs:out,meta};
 }
-function unfold(bars){
-  const cp=(b,two)=>({slots:b.slots,org:b.org,lyr:two?(b.lyr2||b.lyr):b.lyr});
-  if(!bars.some(b=>b.re))return[bars.map(b=>cp(b))];
-  const out=[];let i=0,parts=null;
-  while(i<bars.length){
-    let e=-1;for(let k=i;k<bars.length;k++)if(bars[k].re){e=k;break}
-    if(e<0){out.push(...bars.slice(i).map(b=>cp(b)));break}
-    let s=i;for(let k=e;k>=i;k--)if(bars[k].rs){s=k;break}
-    out.push(...bars.slice(i,s).map(b=>cp(b)));
-    const r=bars.slice(s,e+1),e1=r.findIndex(b=>b.en===1),body=e1<0?r:r.slice(0,e1),end1=e1<0?[]:r.slice(e1);
-    let k=e+1;const end2=[];while(k<bars.length&&bars[k].en>=2){end2.push(bars[k]);k++}
-    const p1=[...body,...end1].map(b=>cp(b)),p2=[...body.map(b=>cp(b,true)),...end2.map(b=>cp(b))];
-    if(s===0&&!out.length&&k>=bars.length&&!parts){parts=[p1,p2];break}
-    out.push(...p1,...p2);i=k}
-  return parts||[out]}
 function importChart(txt,cols){
   const msg=s=>{$('impMsg').textContent=s};if(playing)return;
   if(cols)S.cols=Math.min(8,Math.max(1,cols));
@@ -1442,23 +1463,25 @@ function importChart(txt,cols){
   if(kp){if(kp.qs.includes('m')){S.mode='min';S.key=md(kp.root+3)}else{S.mode='maj';S.key=kp.root}}
   else if($('impKey').checked&&pl.length){const r=detectKey(pl);S.key=r.k;S.mode=r.mode}
   let bars=0,miss=0;
-  S.secs=P.secs.slice(0,24).map(s=>{const lyr=[],org=[];
-    const bs=s.bars.slice(0,128).map((b,i)=>{lyr[i]=(b.lyr||'').slice(0,60);org[i]=b.org||'';bars++;
+  let reps=0;
+  S.secs=P.secs.slice(0,24).map(s=>{const lyr=[],org=[],rp=[],ly2=[];
+    const bs=s.bars.slice(0,128).map((b,i)=>{lyr[i]=(b.lyr||'').slice(0,60);org[i]=b.org||'';ly2[i]=(b.lyr2||'').slice(0,60);bars++;
+      rp[i]=b.rs||b.re||b.en?{s:!!b.rs,e:!!b.re,n:b.en?Math.min(2,b.en):0}:0;if(b.re)reps++;
       const sl=b.slots.slice(0,S.ts).map(x=>{if(x==='%')return'%';if(RESTW.test(x))return'R';const pc=pname(x),it=pc&&toItem(pc);if(!it)miss++;return it||'_='+String(x).replace(/=/g,'')});
       return sl.length?sl:['_']});
-    return{n:s.n,bars:bs,lyr,org,same:null}});
+    return{n:s.n,bars:bs,lyr,org,rp,ly2,same:null}});
   S.secs.forEach(normSec);oneSec();S.cs=0;S.cb=0;S.cj=0;
   /* a chart that came with its chords needs no chord table on top */
   S.palOff=S.secs.some(s=>s.bars.some(b=>b.some(isC)));S.noFrame=false;syncCtl();render();
-  msg(`섹션 ${S.secs.length}개, ${bars}마디를 불러왔어요. 키는 ${kl(S.key)}로 잡았어요.${miss?` 지도에 없는 코드 ${miss}개는 이름만 회색으로 남겼어요.`:''}`);
+  msg(`${bars}마디를 불러왔어요.${reps?` 도돌이 ${reps}곳은 표시로 남겼고, 재생하면 그대로 반복해요.`:''} 키는 ${kl(S.key)}로 잡았어요.${miss?` 지도에 없는 코드 ${miss}개는 이름만 회색으로 남겼어요.`:''}`);
 }
 
 /* MIDI file */
 function exportMidi(){
   const TPQ=480,ev=[];let t0=0;
-  S.secs.forEach((s,si)=>{const fl=flat(si),o=OB(si);
+  S.secs.forEach((s,si)=>{const fl=flatPlay(si);
     fl.forEach(e=>{if(!isC(e.it))return;const c=chord(e.it),st=t0+e.st*TPQ/2,T=e.beats*TPQ;[36+c.bass,...voice(c)].forEach((m,j)=>ev.push([st,0x90,m,j?70:88],[st+T-10,0x80,m,0]))});
-    t0+=o.bars.length*S.ts*TPQ});
+    t0+=fl.len*TPQ/2});
   if(!ev.length){$('mid').textContent='곡이 비어 있어요';setTimeout(()=>$('mid').textContent='MIDI 파일 저장',1800);return}
   ev.sort((a,b)=>a[0]-b[0]||(a[1]&0xf0)-(b[1]&0xf0));
   const vlq=n=>{const b=[n&0x7f];while(n>>=7)b.unshift((n&0x7f)|0x80);return b},us=Math.round(60000000/S.bpm);
