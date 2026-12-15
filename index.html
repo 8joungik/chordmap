@@ -83,7 +83,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .presets button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:40px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;cursor:pointer;font-size:14px;text-align:left}
 .presets button:hover{border-bottom-color:var(--ink)}
 .presets b{font:600 13px Outfit,sans-serif;color:var(--mute);white-space:nowrap}
-@media(max-width:600px){.presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.presets button{flex-direction:column;gap:2px}}
+.presets .more{display:none}
+@media(max-width:600px){
+  .presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.presets button{flex-direction:column;gap:2px}
+  .presets:not(.open) button[data-p]:nth-of-type(n+7){display:none}
+  .presets .more{display:block;grid-column:1/-1;border-bottom:0;color:var(--mute);text-align:center;min-height:44px}
+  .top{padding-top:18px;gap:12px}
+  .top p{font-size:14px}
+  .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;width:100%}
+  .ctl label,.tlab{justify-content:space-between}
+  .ctl select{flex:1;min-width:0}
+  .ctl .tlab{grid-column:1/-1;order:1}
+  .ctl .tlab .seg{flex:1;display:grid;grid-template-columns:repeat(4,1fr)}
+  .pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .pal .lbl{grid-column:1/-1;margin:6px 0 0}
+  .pb{min-width:0;padding:0 4px}
+  .pb small{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .stage .side{order:-1}
+}
 /* the sheet */
 .sec{margin-top:18px;scroll-margin-top:140px}
 .sh{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;min-height:44px;margin-bottom:4px}
@@ -985,7 +1002,7 @@ function render(){
   const L1=sugList();
   $('next').innerHTML=L1.length?L1.map(s=>{const n=chord(s.it);return`<button class="${s.door?'dr':''}" data-it="${esc(s.it)}" style="--c:${col(n.f)}" ${playing?'disabled':''}><span class="dot"></span><span class="cn">${esc(n.name)}<small>${esc(n.lab)}</small></span><span class="fe">${esc(s.fe)}</span></button>`}).join('')
     :'<p class="empty">이 단계에는 추천이 없어요. 다른 단계를 눌러 보세요.</p>';
-  $('presets').innerHTML='<span class="lbl">고른 마디부터 채우기</span>'+PRE.map(([n,p],i)=>`<button data-p="${i}" ${playing?'disabled':''}>${esc(n)}<b>${esc(p.split(' ').map(x=>L(px(x).id)).join('–'))}</b></button>`).join('');
+  $('presets').innerHTML='<span class="lbl">고른 마디부터 채우기</span>'+PRE.map(([n,p],i)=>`<button data-p="${i}" ${playing?'disabled':''}>${esc(n)}<b>${esc(p.split(' ').map(x=>L(px(x).id)).join('–'))}</b></button>`).join('')+`<button class="more" data-more aria-expanded="${$('presets').classList.contains('open')}">${$('presets').classList.contains('open')?'접기':`진행 ${PRE.length-6}개 더 보기`}</button>`;
   $('cp').textContent=chordPro();
   $('undo').disabled=!hist.length||playing;$('secClr').disabled=playing;
   $('sheet').style.setProperty('--cols',S.cols);$('sheet').style.setProperty('--colsm',Math.min(4,S.cols));
@@ -1009,7 +1026,7 @@ function modulate(k){if(playing)return;snap();const base=S.secs[0];
   S.secs=[base,{n:'넘어가는 줄',kind:'gap',k,bars:gap,lyr:[],org:[],same:null},
     {n:kl(S.key+k),kind:'mod',k,bars:base.bars.map(b=>b.map(it=>shiftIt(it,k))),lyr:[...base.lyr],org:[],same:null}];
   S.cs=1;S.cb=n-1;S.cj=0;render();const el=document.querySelector('.sec[data-sec="1"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
-$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)fillPreset(PRE[+b.dataset.p][1].split(' '))});
+$('presets').addEventListener('click',e=>{if(e.target.closest('[data-more]')){const n=$('presets'),o=n.classList.toggle('open');const m=n.querySelector('[data-more]');m.setAttribute('aria-expanded',o);m.textContent=o?'접기':`진행 ${PRE.length-6}개 더 보기`;return}const b=e.target.closest('[data-p]');if(b)fillPreset(PRE[+b.dataset.p][1].split(' '))});
 const scrollSec=()=>{const el=document.querySelector(`.sec[data-sec="${S.cs}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})};
 /* ▾ on the chosen slot: suggestions pop up there, picking one swaps the chord in place */
 var pop=document.createElement('div'),popT=0,popA=0;pop.className='pop';pop.hidden=true;pop.setAttribute('role','menu');document.body.appendChild(pop);
