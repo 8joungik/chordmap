@@ -1214,7 +1214,7 @@ $('impGo').addEventListener('click',()=>importChart($('impTx').value));
 
 /* basic frame: one continuous chart of rows × bars */
 function frameFrom(rows){const nb=Math.min(128,rows.reduce((a,b)=>a+b,0));return[{n:'곡',bars:blank(nb),lyr:[],org:[],same:null}]}
-function applyFrame(rows,cols){if(playing||!rows.length)return;snap();S.cols=cols;S.palOff=false;S.noFrame=false;S.secs=frameFrom(rows);S.cs=0;S.cb=0;S.cj=0;render();showSheet()}
+function applyFrame(rows,cols,rp){if(playing||!rows.length)return;snap();S.cols=cols;S.palOff=false;S.noFrame=false;S.secs=frameFrom(rows);if(rp&&rp.length)S.secs[0].rp=rp.slice(0,S.secs[0].bars.length);S.cs=0;S.cb=0;S.cj=0;render();showSheet()}
 /* bring the working bars into view, below the sticky chord table */
 function showSheet(){const st=document.querySelector('.stick'),sh=st.offsetParent?st.offsetHeight:0,top=$('sheet').getBoundingClientRect().top;
   if(top>=sh+8&&top<innerHeight*.45)return;scrollTo({top:Math.max(0,scrollY+top-sh-12),behavior:'smooth'})}
@@ -1250,15 +1250,55 @@ async function countBars(file){
     if(ok){staves.push({top:lines[i].a,bot:lines[i+4].b});i+=5}else i++}
   let rows=[];const sys=[];const bnd=s=>(s.open?[]:[s.left]).concat(s.bl.map(b=>(b.a+b.b)/2));
   if(staves.length){
-    const found=staves.map(s=>{const hgt=s.bot-s.top+1;let left=W,right=0;const mid=Math.round((s.top+s.bot)/2);
+    const dkx=(x,y)=>y>=0&&y<H&&(dk(x,y)||(x>0&&dk(x-1,y))||(x<W-1&&dk(x+1,y)));
+    /* how far a vertical stroke runs on past the staff, up (-1) or down (+1) */
+    const ext=(x,y0,dir,max)=>{let n=0;for(let y=y0+dir;n<max&&dkx(x,y);y+=dir)n++;return n};
+    /* a note stem has a note head or a beam stuck to one end, on one side; a bar line stands clear.
+       Looks at the top and bottom space of the staff on both sides, skipping the staff lines */
+    const onLine=new Uint8Array(H);lines.forEach(l=>{for(let y=l.a;y<=l.b;y++)onLine[y]=1});
+    const headed=(x,top,bot,sp)=>{const ym=Math.round(top+sp*1.5);let a=x,b=x;while(a>0&&dk(a-1,ym))a--;while(b<W-1&&dk(b+1,ym))b++;
+      for(const [y0,y1] of [[top,top+sp],[bot-sp,bot+1]])for(const sd of [-1,1]){let n=0,c=0;
+        for(let y=Math.round(y0);y<=Math.round(y1);y++){if(y<0||y>=H||onLine[y])continue;for(let k=2;k<=Math.round(sp*1.4);k++){const xx=(sd<0?a:b)+sd*k;if(xx<0||xx>=W)continue;c++;n+=dk(xx,y)}}
+        if(c&&n/c>=.6)return true}
+      return false};
+    const found=staves.map((s,si)=>{const hgt=s.bot-s.top+1,sp=hgt/4;let left=W,right=0;const mid=Math.round((s.top+s.bot)/2);
+      const gUp=si?s.top-staves[si-1].bot:1e9,gDn=si<staves.length-1?staves[si+1].top-s.bot:1e9;
       for(let y=s.top;y<=s.bot;y++){for(let x=0;x<W;x++)if(dk(x,y)){left=Math.min(left,x);break}for(let x=W-1;x>=0;x--)if(dk(x,y)){right=Math.max(right,x);break}}
-      const xs=[];for(let x=left;x<=right;x++){let n=0;for(let y=s.top;y<=s.bot;y++)n+=dk(x,y);if(n>=hgt*.96){let w=0;for(let k=-6;k<=6;k++){const xx=x+k;if(xx>=0&&xx<W&&dk(xx,mid-1)&&dk(xx,s.top+Math.round(hgt*.3)))w++}if(w<=8)xs.push(x)}}
+      const xs=[];for(let x=left;x<=right;x++){let n=0;for(let y=s.top;y<=s.bot;y++)n+=dk(x,y);if(n>=hgt*.96){let w=0;for(let k=-6;k<=6;k++){const xx=x+k;if(xx>=0&&xx<W&&dk(xx,mid-1)&&dk(xx,s.top+Math.round(hgt*.3)))w++}if(w>8)continue;
+        /* a bar line stops at the staff edges (or runs on into the next staff, piano and choir);
+           a note stem that crosses the whole staff runs on past one edge to its note head or beam */
+        const lim=Math.max(gUp,gDn,hgt)+2,u=ext(x,s.top,-1,lim),dn=ext(x,s.bot,1,lim),tol=Math.max(2,sp*.45);
+        const okU=u<=tol||u>=gUp*.9,okD=dn<=tol||dn>=gDn*.9;if(okU&&okD&&!headed(x,s.top,s.bot,sp))xs.push(x)}}
       const bl=mergeX(xs,Math.max(6,hgt*.4)),open=bl.length&&bl[0].a-left<hgt*.6;
-      return{...s,bl,n:Math.max(0,bl.length-(open?1:0)),hgt,left,open}});
+      /* repeat dots sit in the 2nd and 3rd spaces right next to a bar line */
+      const dot=(x0,x1)=>{const y1=Math.round(s.top+sp*1.5),y2=Math.round(s.top+sp*2.5),z1=Math.round(s.top+sp*.5),z4=Math.round(s.top+sp*3.5);let a=0,b=0,c=0;
+        for(let x=Math.max(0,x0);x<=Math.min(W-1,x1);x++){const p=dk(x,y1),q=dk(x,y2);a+=p;b+=q;
+          /* the same column is dark in the 2nd and 3rd spaces but clear in the 1st and 4th: two dots, not a stem */
+          if(p&&q&&!dk(x,z1)&&!dk(x,z4)){
+            /* two dots leave clear pixels around the middle line; a note head on that line fills it */
+            let gap=0;for(let y=y1+1;y<y2;y++)if(!onLine[y]&&!dk(x,y))gap++;
+            /* and each dot is small: its full width, not just the part inside the window */
+            let l=x,rr=x;while(l>0&&dk(l-1,y1))l--;while(rr<W-1&&dk(rr+1,y1))rr++;
+            if(gap&&rr-l+1<=sp*.9)c++}}
+        return c>=1&&a<=sp*.9&&b<=sp*.9};
+      bl.forEach(b=>{const w=Math.ceil(sp*1.4);b.re=dot(b.a-w,b.a-2);b.rs=dot(b.b+2,b.b+w)});
+      /* 1st / 2nd ending brackets: a long horizontal line above the staff with a hook down at its left end */
+      const vb=[],gapMax=Math.max(3,sp*.8);
+      /* thin: the rows just above and below the line are mostly clear (a beam is thick) */
+      const thin=(x0,x1,y)=>{let n=0;for(let x=x0;x<=x1;x++)n+=(y>1&&dk(x,y-2))+(y<H-2&&dk(x,y+2));return n<=(x1-x0+1)*.5};
+      for(let y=Math.max(0,s.top-Math.round(hgt*1.9),si?staves[si-1].bot+Math.round(sp*2):0);y<s.top-sp*1.2;y++){if(onLine[y])continue;let x0=-1,last=-1,on=0;
+        const close=()=>{if(x0>=0&&last-x0>=hgt*1.2&&on>=(last-x0)*.45&&thin(x0,last,y)){let hook=0;for(let k=1;k<sp*1.6;k++)hook+=dkx(x0,y+k)?1:0;
+          if(hook>=sp*.8&&!vb.some(v=>Math.abs(v.x0-x0)<=sp&&Math.abs(v.y-y)<=3))vb.push({x0,x1:last,y})}x0=-1;on=0};
+        for(let x=left;x<=right;x++){if(dk(x,y)){if(x0<0)x0=x;else if(x-last>gapMax){close();x0=x}last=x;on++}}close()}
+      /* per bar of this staff: [left x, right x, left bar line, right bar line] */
+      const B=(open?[]:[{c:left}]).concat(bl.map(b=>({c:(b.a+b.b)/2,b})));
+      const marks=[];for(let k=0;k+1<B.length;k++){const L=B[k],R=B[k+1],m={s:!!(L.b&&L.b.rs),e:!!(R.b&&R.b.re),v:0,c:(L.c+R.c)/2,a:L.c};
+        vb.forEach(v=>{const ov=Math.min(R.c,v.x1)-Math.max(L.c,v.x0);if(ov>=Math.min(v.x1-v.x0,R.c-L.c)*.5)m.v=v});marks.push(m)}
+      return{...s,bl,n:Math.max(0,bl.length-(open?1:0)),hgt,left,open,marks}});
     /* staves joined by bar lines through the gap belong to one system (piano, choir) */
     for(let i=0;i<found.length;i++){const s=found[i],nx=found[i+1];
-      if(nx&&s.bl.length&&s.bl.filter(b=>{const x=Math.round((b.a+b.b)/2);let n=0;for(let y=s.bot;y<=nx.top;y++)n+=dk(x,y)||dk(Math.min(W-1,x+1),y);return n>=(nx.top-s.bot)*.9}).length>=s.bl.length/2){rows.push(s.n);sys.push({top:s.top,bot:nx.bot,hgt:s.hgt,xs:bnd(s)});i++}
-      else{rows.push(s.n);sys.push({top:s.top,bot:s.bot,hgt:s.hgt,xs:bnd(s)})}}
+      if(nx&&s.bl.length&&s.bl.filter(b=>{const x=Math.round((b.a+b.b)/2);let n=0;for(let y=s.bot;y<=nx.top;y++)n+=dk(x,y)||dk(Math.min(W-1,x+1),y);return n>=(nx.top-s.bot)*.9}).length>=s.bl.length/2){rows.push(s.n);sys.push({top:s.top,bot:nx.bot,hgt:s.hgt,xs:bnd(s),mk:s.marks});i++}
+      else{rows.push(s.n);sys.push({top:s.top,bot:s.bot,hgt:s.hgt,xs:bnd(s),mk:s.marks})}}
   }else{
     /* chord chart: long vertical strokes, much taller than letters */
     const runs=[];for(let x=0;x<W;x++){let y0=-1;for(let y=0;y<=H;y++){const v=y<H&&dk(x,y);if(v&&y0<0)y0=y;else if(!v&&y0>=0){runs.push({x,a:y0,b:y-1});y0=-1}}}
@@ -1267,7 +1307,12 @@ async function countBars(file){
     const tall=runs.filter(r=>r.b-r.a+1>=M*.7&&r.b-r.a+1<H*.5);
     const grp=[];tall.forEach(r=>{const c=(r.a+r.b)/2;let G=grp.find(gp=>c>=gp.a-4&&c<=gp.b+4);if(!G){G={a:r.a,b:r.b,xs:[]};grp.push(G)}G.a=Math.min(G.a,r.a);G.b=Math.max(G.b,r.b);G.xs.push(r.x)});
     grp.sort((p,q)=>p.a-q.a).forEach(G=>{const bl=mergeX(G.xs,10);if(bl.length>=2){rows.push(bl.length-1);sys.push({top:G.a,bot:G.b,hgt:G.b-G.a,xs:bl.map(b=>(b.a+b.b)/2),box:true})}})}
-  const keep=rows.map(n=>n>0&&n<=16);return{rows:rows.filter((n,i)=>keep[i]),sys:sys.filter((s,i)=>keep[i]),staff:staves.length>0,cv}}
+  const keep=rows.map(n=>n>0&&n<=16),ks=sys.filter((s,i)=>keep[i]);
+  /* repeat marks for each bar, in reading order; an ending bracket that holds the :| is the 1st, the next one the 2nd */
+  const all=ks.flatMap(s=>s.mk||[]),rp=all.map(m=>m.s||m.e?{s:m.s,e:m.e,n:0}:0);
+  for(let i=0,one=false,end=-1;i<all.length;){const v=all[i].v;if(!v){i++;continue}let j=i;while(j<all.length&&all[j].v===v)j++;
+    const hasE=all.slice(i,j).some(m=>m.e),n=hasE?1:one&&i===end?2:1;for(let k=i;k<j;k++)rp[k]=Object.assign(rp[k]||{s:false,e:false},{n});one=hasE;end=j;i=j}
+  return{rows:rows.filter((n,i)=>keep[i]),sys:ks,staff:staves.length>0,cv,rp:rp.some(Boolean)?rp:[]}}
 /* most common bars per line, used as bars per row of the chart */
 function colsOf(rows){const cnt={};rows.forEach(n=>cnt[n]=(cnt[n]||0)+1);return Math.min(8,+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||4)}
 let lastImg=null;
@@ -1276,8 +1321,8 @@ async function takeImage(file){if(!file||!/^image\//.test(file.type))return;
   $('imgPrev').src=URL.createObjectURL(file);$('imgPrev').hidden=false;$('impMsg').textContent='마디줄을 세는 중이에요…';
   try{const r=await countBars(file);
     if(!r.rows.length){$('impMsg').textContent='마디줄을 찾지 못했어요. 더 밝고 반듯하게 찍은 사진으로 해 보거나, "AI로 코드까지 읽기"를 쓰거나, 기본틀에서 줄과 마디 수를 직접 골라 주세요.';return}
-    applyFrame(r.rows,colsOf(r.rows));const tot=r.rows.reduce((a,b)=>a+b,0);
-    $('impMsg').textContent=`${r.staff?'오선':'코드표'} ${r.rows.length}줄에서 마디 ${tot}개를 찾아 빈 틀을 만들었어요 (줄마다 ${r.rows.join('·')}마디). 코드는 마디를 눌러 직접 넣으면 돼요. 코드까지 한 번에 불러오려면 "AI로 코드까지 읽기"를 눌러 주세요.`}
+    applyFrame(r.rows,colsOf(r.rows),r.rp);const tot=r.rows.reduce((a,b)=>a+b,0),nr=(r.rp||[]).filter(x=>x&&(x.s||x.e)).length,nv=(r.rp||[]).some(x=>x&&x.n);
+    $('impMsg').textContent=`${r.staff?'오선':'코드표'} ${r.rows.length}줄에서 마디 ${tot}개를 찾아 빈 틀을 만들었어요 (줄마다 ${r.rows.join('·')}마디).${nr||nv?` 도돌이${nv?'와 1·2번 끝':''}도 표시해 뒀어요. 틀리면 마디를 골라 고쳐 주세요.`:''} 코드는 마디를 눌러 직접 넣으면 돼요. 코드까지 한 번에 불러오려면 "AI로 코드까지 읽기"를 눌러 주세요.`}
   catch(e){$('impMsg').textContent='이미지를 읽지 못했어요.'}}
 
 /* B: send the image to the AI the user picked, with the user's own key */
