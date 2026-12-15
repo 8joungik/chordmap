@@ -335,10 +335,10 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
     <div class="gi"><b id="gSize">4 × 4</b><span id="gInfo"></span><span class="small">가로는 한 줄에 놓을 마디, 세로는 줄 수예요. 칸을 누르면 지금 곡 대신 이 틀이 깔리고, 되돌리기로 살릴 수 있어요.</span></div>
   </div>
   <div class="imp" id="imp" hidden>
-    <div class="drop" id="drop"><span>악보 사진이나 스캔 이미지를 여기로 끌어 놓거나 붙여 넣으세요. 마디줄을 세어서 같은 줄·마디 수로 빈 틀을 만들어요.</span><button class="btn" id="imgPick">이미지 고르기</button><input type="file" id="imgIn" accept="image/*" hidden><img id="imgPrev" alt="불러온 악보" hidden></div>
+    <div class="drop" id="drop"><span>악보 사진이나 스캔 이미지를 여기로 끌어 놓거나 붙여 넣으세요. 기본은 무료로 마디만 알아봐서 같은 줄·마디 수로 빈 틀을 만들어요. 코드는 직접 넣으면 되고, 쓰는 AI의 API 키를 넣으면 코드까지 불러올 수 있어요.</span><button class="btn" id="imgPick">이미지 고르기</button><input type="file" id="imgIn" accept="image/*" hidden><img id="imgPrev" alt="불러온 악보" hidden></div>
     <div class="ocr" id="ocrBox" hidden>
-      <div class="tp"><button class="btn" id="ocrGo">기본으로 다시 읽기</button><button class="btn pri" id="aiGo">AI로 정확히 읽기</button><span class="small" id="aiWho" style="margin:0"></span></div>
-      <p class="small">기본 읽기는 이 브라우저 안에서 글자를 알아보는 방식이라 무료지만 sus4, ♭, 슬래시 코드를 틀릴 수 있어요. 읽은 코드는 아래 칸에 적어 두니 틀린 곳을 고치고 "곡으로 불러오기"를 누르면 돼요.</p>
+      <div class="tp"><button class="btn pri" id="aiGo">AI로 코드까지 읽기</button><span class="small" id="aiWho" style="margin:0"></span></div>
+      <p class="small">Claude, ChatGPT, Gemini 중 쓰는 AI의 API 키가 있으면 코드, 도돌이, 1·2번 끝까지 읽어 마디에 넣어 줘요. 읽은 코드는 아래 칸에도 적어 두니 틀린 곳을 고치고 "곡으로 불러오기"를 누르면 돼요.</p>
     </div>
     <details class="aik" id="aiK">
       <summary>AI 키 설정 (ChatGPT · Gemini · Claude)</summary>
@@ -1230,52 +1230,15 @@ async function countBars(file){
   const keep=rows.map(n=>n>0&&n<=16);return{rows:rows.filter((n,i)=>keep[i]),sys:sys.filter((s,i)=>keep[i]),staff:staves.length>0,cv}}
 /* most common bars per line, used as bars per row of the chart */
 function colsOf(rows){const cnt={};rows.forEach(n=>cnt[n]=(cnt[n]||0)+1);return Math.min(8,+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||4)}
-let lastImg=null,lastScan=null;
+let lastImg=null;
 async function takeImage(file){if(!file||!/^image\//.test(file.type))return;
-  lastImg=file;lastScan=null;$('ocrBox').hidden=false;
+  lastImg=file;$('ocrBox').hidden=false;
   $('imgPrev').src=URL.createObjectURL(file);$('imgPrev').hidden=false;$('impMsg').textContent='마디줄을 세는 중이에요…';
-  try{const r=await countBars(file);lastScan=r;
-    if(!r.rows.length){$('impMsg').textContent='마디줄을 찾지 못했어요. 더 밝고 반듯하게 찍은 사진으로 해 보거나, AI로 정확히 읽기를 쓰거나, 기본틀에서 줄과 마디 수를 직접 골라 주세요.';return}
-    applyFrame(r.rows,colsOf(r.rows));
-    await readChords()}
+  try{const r=await countBars(file);
+    if(!r.rows.length){$('impMsg').textContent='마디줄을 찾지 못했어요. 더 밝고 반듯하게 찍은 사진으로 해 보거나, "AI로 코드까지 읽기"를 쓰거나, 기본틀에서 줄과 마디 수를 직접 골라 주세요.';return}
+    applyFrame(r.rows,colsOf(r.rows));const tot=r.rows.reduce((a,b)=>a+b,0);
+    $('impMsg').textContent=`${r.staff?'오선':'코드표'} ${r.rows.length}줄에서 마디 ${tot}개를 찾아 빈 틀을 만들었어요 (줄마다 ${r.rows.join('·')}마디). 코드는 마디를 눌러 직접 넣으면 돼요. 코드까지 한 번에 불러오려면 "AI로 코드까지 읽기"를 눌러 주세요.`}
   catch(e){$('impMsg').textContent='이미지를 읽지 못했어요.'}}
-
-/* A: read chord symbols in the browser and drop them into the bars found by countBars */
-let tessP=null;
-function loadTess(){return tessP||(tessP=new Promise((ok,no)=>{if(window.Tesseract)return ok(window.Tesseract);const s=document.createElement('script');
-  s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>ok(window.Tesseract);s.onerror=()=>{tessP=null;no(new Error('load'))};document.head.append(s)}))}
-function chordWord(w){let x=String(w).trim().replace(/^[|:.,;'"`(\[]+|[|:.,;'"`)\]]+$/g,'').replace(/♯/g,'#').replace(/♭/g,'b');
-  if(!x||x.length>12||!/^[A-G]/.test(x))return'';if(/^[A-G](?:[a-z]{3,})$/.test(x)&&!/^[A-G](?:m|maj|min|dim|aug|sus|add)/.test(x))return'';return isTok(x)?x:''}
-function wordsToChart(words,sys){const bars=sys.map(s=>Array.from({length:Math.max(1,s.xs.length-1)},()=>[]));
-  for(const w of words){const c=chordWord(w.text);if(!c)continue;const cx=(w.bbox.x0+w.bbox.x1)/2,cy=(w.bbox.y0+w.bbox.y1)/2;
-    let bi=-1,bd=1e9;sys.forEach((s,i)=>{let d;if(s.box)d=cy<s.top?(s.top-cy)*2:cy>s.bot?(cy-s.bot)*2:0;
-      else d=cy>s.bot?1e9:cy>=s.top?(cy-s.top)*.5+s.hgt:s.top-cy>s.hgt*4.5?1e9:s.top-cy;if(d<bd){bd=d;bi=i}});
-    if(bi<0||bd>=1e9)continue;const xs=sys[bi].xs;let k=xs.findIndex((x,j)=>j<xs.length-1&&cx>=x&&cx<xs[j+1]);
-    if(k<0)k=cx<xs[0]?0:xs.length-2;bars[bi][Math.max(0,k)].push([cx,c])}
-  let any=false,n=0;const lines=bars.map(row=>'| '+row.map(b=>{const t=b.sort((p,q)=>p[0]-q[0]).map(v=>v[1]).slice(0,4);n+=t.length;if(t.length)any=true;return t.length?t.join(' '):any?'%':'N.C.'}).join(' | ')+' |');
-  return{txt:lines.join('\n'),n}}
-async function readChords(){const msg=s=>{$('impMsg').textContent=s};if(!lastImg)return;
-  try{if(!lastScan)lastScan=await countBars(lastImg);
-    if(!lastScan.sys.length){msg('마디줄을 찾지 못해서 기본 읽기로는 코드를 넣을 수 없어요. AI로 정확히 읽기를 써 보세요.');return}
-    msg('글자 인식 도구를 불러오는 중이에요… (처음 한 번은 몇 초 걸려요)');const T=await loadTess();
-    const wk=await T.createWorker('eng',1);
-    await wk.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'ABCDEFGMNabdgijmsuo0123456789#/+-()°ø.'});
-    /* read one strip per line (the band above a staff, or the row of a chord chart), enlarged 2x; single letters like D or G survive this */
-    const cv=lastScan.cv,W=cv.width,words=[];let prev=0;
-    for(const [i,s] of lastScan.sys.entries()){
-      const y0=Math.round(s.box?s.top:Math.max(prev,s.top-s.hgt*4.5)),y1=Math.round(s.box?s.bot:s.top+s.hgt*.2),h=Math.max(8,y1-y0);prev=s.bot;
-      const st=document.createElement('canvas');st.width=W*2;st.height=h*2;const sx=st.getContext('2d');sx.fillStyle='#fff';sx.fillRect(0,0,st.width,st.height);sx.drawImage(cv,0,y0,W,h,0,0,W*2,h*2);
-      sx.fillStyle='#fff';s.xs.forEach(x=>sx.fillRect(x*2-12,0,24,h*2));/* bar lines confuse the reader */
-      msg(`코드를 읽는 중이에요… ${i+1}/${lastScan.sys.length}줄`);
-      const {data}=await wk.recognize(st);
-      for(const w of data.words||[])words.push({text:w.text,bbox:{x0:w.bbox.x0/2,x1:w.bbox.x1/2,y0:w.bbox.y0/2+y0,y1:w.bbox.y1/2+y0}})}
-    await wk.terminate();
-    const r=wordsToChart(words,lastScan.sys);
-    if(!r.n){msg(`마디 ${lastScan.rows.reduce((a,b)=>a+b,0)}개는 만들었지만 코드 글자는 찾지 못했어요. AI로 정확히 읽기를 쓰거나 아래 칸에 직접 적어 주세요.`);return}
-    $('impTx').value=r.txt;importChart(r.txt,colsOf(lastScan.rows));
-    msg(`기본 읽기로 코드 ${r.n}개를 마디에 넣었어요. 틀린 코드는 아래 칸에서 고친 뒤 "곡으로 불러오기"를 누르거나, AI로 정확히 읽기를 써 보세요.`)}
-  catch(e){msg('기본 읽기를 하지 못했어요. 인터넷 연결을 확인하거나 AI로 정확히 읽기를 써 보세요.')}}
-$('ocrGo').addEventListener('click',readChords);
 
 /* B: send the image to the AI the user picked, with the user's own key */
 const AIP={claude:['Claude','claude-opus-5-5'],openai:['ChatGPT','gpt-6.3-astra'],gemini:['Gemini','gemini-3.8-flash']};
