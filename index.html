@@ -568,7 +568,7 @@ function normSec(s){
   delete s.mel;
   if(!Number.isInteger(s.same))s.same=null}
 if(legacy)S.secs=legacy.map(s=>({n:s.n||'벌스',bars:pack((s.prog||[]).filter(isC)),lyr:[],org:[],same:null}));
-if(!Array.isArray(S.secs)||!S.secs.length){S.secs=[{n:'곡',bars:blank(16),lyr:[],org:[],same:null}];S.cols=4;S.cs=0;S.cb=0;S.cj=0}
+if(!Array.isArray(S.secs)||!S.secs.length){S.secs=[{n:'곡',bars:blank(8),lyr:[],org:[],same:null}];S.cols=4;S.cs=0;S.cb=0;S.cj=0}
 S.secs.forEach(normSec);
 S.secs.forEach((s,i)=>{if(s.same!=null&&!(s.same!==i&&S.secs[s.same]&&S.secs[s.same].same==null))s.same=null});
 /* the song is one continuous chart, no verse/chorus split */
