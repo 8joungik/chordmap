@@ -83,13 +83,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .presets button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:40px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;cursor:pointer;font-size:14px;text-align:left}
 .presets button:hover{border-bottom-color:var(--ink)}
 .presets b{font:600 13px Outfit,sans-serif;color:var(--mute);white-space:nowrap}
-.presets .more{display:none}
-#song.noframe .stick,#song.noframe .presets,#song.noframe #sheet~.tp,#song.noframe #sheet~p.small{display:none!important}
+.folds{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px}
+.fold{border:0;background:none;padding:8px 0;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.fold::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.fold[aria-expanded="true"]::before{transform:rotate(45deg) translate(-2px,-2px)}
+.fold[aria-expanded="false"]{color:var(--mute)}
+.stick{margin-top:2px}
+#song.noframe .folds,#song.noframe .stick,#song.noframe .presets,#song.noframe #sheet~.tp,#song.noframe #sheet~p.small{display:none!important}
 .nofr{color:var(--mute);font-size:15px;padding:28px 0;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 @media(max-width:600px){
   .presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.presets button{flex-direction:column;gap:2px}
-  .presets:not(.open) button[data-p]:nth-of-type(n+7){display:none}
-  .presets .more{display:block;grid-column:1/-1;border-bottom:0;color:var(--mute);text-align:center;min-height:44px}
   .top{padding-top:18px;gap:12px}
   .top p{font-size:14px}
   .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;width:100%}
@@ -306,6 +309,10 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border-radius:12px;padding:
     <textarea id="impTx" rows="9" spellcheck="false" aria-label="코드 악보 텍스트" placeholder="[벌스 1]&#10;| C | Am7 | F G | C |&#10;| 첫 마디 가사 | 둘째 마디 | 셋째 | 넷째 |&#10;[코러스]&#10;| F | G | Em7 A7 | Dm7 G7 |"></textarea>
     <div class="tp"><button class="btn pri" id="impGo">곡으로 불러오기</button><label class="tog" for="impKey"><input type="checkbox" id="impKey" checked>키 자동으로 찾기</label><span class="small" id="impMsg" style="margin:0"></span></div>
     <p class="small">마디는 | 로 나누고, 섹션 이름은 [벌스 1]처럼 대괄호로 적어요. 코드 줄 바로 아래에 | 로 나눈 글 줄이 있으면 가사로 들어가요. 첫 칸이 "원래 코드", "가사"인 표 줄과 ChordPro 형식도 읽어요. 한 마디에 코드가 둘이면 C G 또는 C - G, 박을 나눌 때는 C / G / 처럼 적어요. (G7)처럼 괄호로 감싼 코드는 생략 가능으로 표시돼요. 쉬는 마디는 N.C. 또는 쉼, 도돌이는 |: 와 :|, 1·2번 끝은 마디 앞에 1. 2. 를 적어요. 2번 끝은 그 줄 끝까지로 읽고, 가사 줄을 두 줄 적으면 둘째 줄이 2절이 돼요. C2, C/D처럼 적은 이름은 그대로 보여 줘요. 지금 곡은 지워지지만 되돌리기로 살릴 수 있어요.</p>
+  </div>
+  <div class="folds">
+    <button class="fold" id="palT" aria-expanded="true" aria-controls="pal">코드표</button>
+    <button class="fold" id="preT" aria-expanded="false" aria-controls="presets">진행 예시</button>
   </div>
   <div class="stick">
     <div class="pal" id="pal" aria-label="코드 팔레트"></div>
@@ -1005,11 +1012,13 @@ function render(){
   const L1=sugList();
   $('next').innerHTML=L1.length?L1.map(s=>{const n=chord(s.it);return`<button class="${s.door?'dr':''}" data-it="${esc(s.it)}" style="--c:${col(n.f)}" ${playing?'disabled':''}><span class="dot"></span><span class="cn">${esc(n.name)}<small>${esc(n.lab)}</small></span><span class="fe">${esc(s.fe)}</span></button>`}).join('')
     :'<p class="empty">이 단계에는 추천이 없어요. 다른 단계를 눌러 보세요.</p>';
-  $('presets').innerHTML='<span class="lbl">고른 마디부터 채우기</span>'+PRE.map(([n,p],i)=>`<button data-p="${i}" ${playing?'disabled':''}>${esc(n)}<b>${esc(p.split(' ').map(x=>L(px(x).id)).join('–'))}</b></button>`).join('')+`<button class="more" data-more aria-expanded="${$('presets').classList.contains('open')}">${$('presets').classList.contains('open')?'접기':`진행 ${PRE.length-6}개 더 보기`}</button>`;
+  $('presets').innerHTML='<span class="lbl">고른 마디부터 채우기</span>'+PRE.map(([n,p],i)=>`<button data-p="${i}" ${playing?'disabled':''}>${esc(n)}<b>${esc(p.split(' ').map(x=>L(px(x).id)).join('–'))}</b></button>`).join('');
   $('cp').textContent=chordPro();
   $('undo').disabled=!hist.length||playing;$('secClr').disabled=playing;
   $('sheet').style.setProperty('--cols',S.cols);$('sheet').style.setProperty('--colsm',Math.min(4,S.cols));
-  document.querySelector('.stick').style.display=S.palOff?'none':'';
+  document.querySelector('.stick').style.display=S.palOff?'none':'';$('presets').style.display=S.preOpen?'':'none';
+  $('palT').setAttribute('aria-expanded',String(!S.palOff));$('preT').setAttribute('aria-expanded',String(!!S.preOpen));
+  $('palT').textContent=`코드표 · ${kl(S.key)}`;$('preT').textContent=`진행 예시 ${PRE.length}개`;
   renderArr();renderPal();renderSheet();renderEd();$('why').innerHTML=whyHtml();renderFind();renderKb(c||pc);draw();save();
 }
 /* events */
@@ -1029,7 +1038,9 @@ function modulate(k){if(playing)return;snap();const base=S.secs[0];
   S.secs=[base,{n:'넘어가는 줄',kind:'gap',k,bars:gap,lyr:[],org:[],same:null},
     {n:kl(S.key+k),kind:'mod',k,bars:base.bars.map(b=>b.map(it=>shiftIt(it,k))),lyr:[...base.lyr],org:[],same:null}];
   S.cs=1;S.cb=n-1;S.cj=0;render();const el=document.querySelector('.sec[data-sec="1"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
-$('presets').addEventListener('click',e=>{if(e.target.closest('[data-more]')){const n=$('presets'),o=n.classList.toggle('open');const m=n.querySelector('[data-more]');m.setAttribute('aria-expanded',o);m.textContent=o?'접기':`진행 ${PRE.length-6}개 더 보기`;return}const b=e.target.closest('[data-p]');if(b)fillPreset(PRE[+b.dataset.p][1].split(' '))});
+$('palT').addEventListener('click',()=>{S.palOff=!S.palOff;render()});
+$('preT').addEventListener('click',()=>{S.preOpen=!S.preOpen;render()});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)fillPreset(PRE[+b.dataset.p][1].split(' '))});
 const scrollSec=()=>{const el=document.querySelector(`.sec[data-sec="${S.cs}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})};
 /* ▾ on the chosen slot: suggestions pop up there, picking one swaps the chord in place */
 var pop=document.createElement('div'),popT=0,popA=0;pop.className='pop';pop.hidden=true;pop.setAttribute('role','menu');document.body.appendChild(pop);
@@ -1080,7 +1091,10 @@ $('impGo').addEventListener('click',()=>importChart($('impTx').value));
 
 /* basic frame: one continuous chart of rows × bars */
 function frameFrom(rows){const nb=Math.min(128,rows.reduce((a,b)=>a+b,0));return[{n:'곡',bars:blank(nb),lyr:[],org:[],same:null}]}
-function applyFrame(rows,cols){if(playing||!rows.length)return;snap();S.cols=cols;S.palOff=false;S.noFrame=false;S.secs=frameFrom(rows);S.cs=0;S.cb=0;S.cj=0;render();$('sheet').scrollIntoView({block:'start',behavior:'smooth'})}
+function applyFrame(rows,cols){if(playing||!rows.length)return;snap();S.cols=cols;S.palOff=false;S.noFrame=false;S.secs=frameFrom(rows);S.cs=0;S.cb=0;S.cj=0;render();showSheet()}
+/* bring the working bars into view, below the sticky chord table */
+function showSheet(){const st=document.querySelector('.stick'),sh=st.offsetParent?st.offsetHeight:0,top=$('sheet').getBoundingClientRect().top;
+  if(top>=sh+8&&top<innerHeight*.45)return;scrollTo({top:Math.max(0,scrollY+top-sh-12),behavior:'smooth'})}
 /* the frame that is on now, as [bars per line, lines]; null when no frame is chosen */
 function curFrame(){if(S.noFrame)return null;return[S.cols,Math.max(1,Math.ceil(S.secs.reduce((a,s)=>a+s.bars.length,0)/S.cols))]}
 function clearFrame(){if(playing)return;snap();S.noFrame=true;S.secs=[{n:'곡',bars:blank(S.cols),lyr:[],org:[],same:null}];S.cs=0;S.cb=0;S.cj=0;render()}
@@ -1094,7 +1108,7 @@ function renderGrid(){const [c,r]=gHov||curFrame()||[0,0];
 $('gridT').addEventListener('click',()=>{panel('grid');gHov=null;renderGrid()});
 $('gp').addEventListener('pointerover',e=>{const b=e.target.closest('[data-c]');if(b){gHov=[+b.dataset.c,+b.dataset.r];renderGrid()}});
 $('gp').addEventListener('pointerleave',()=>{gHov=null;renderGrid()});
-$('gp').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c,r=+b.dataset.r,f=curFrame();gHov=null;if(f&&f[0]===c&&f[1]===r)clearFrame();else applyFrame(Array(r).fill(c),c);renderGrid()});
+$('gp').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c,r=+b.dataset.r,f=curFrame();gHov=null;if(f&&f[0]===c&&f[1]===r){clearFrame();renderGrid()}else{panel(null);applyFrame(Array(r).fill(c),c)}});
 
 /* score image: find bar lines and count bars per line */
 function otsu(g){const h=new Array(256).fill(0);g.forEach(v=>h[v]++);let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];
